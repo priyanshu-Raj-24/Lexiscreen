@@ -385,3 +385,123 @@ export const FLUENCY_STORIES = [
     ],
   },
 ];
+
+export const CHOPPER_WORDS = [
+  {
+    id: 'ch1',
+    word: 'butterfly',
+    emoji: '🦋',
+    parts: ['but', 'ter', 'fly'],
+    hint: 'Clap 3 times: but – ter – fly!',
+  },
+  {
+    id: 'ch2',
+    word: 'elephant',
+    emoji: '🐘',
+    parts: ['el', 'e', 'phant'],
+    hint: 'Three gentle beats: el – e – phant!',
+  },
+  {
+    id: 'ch3',
+    word: 'watermelon',
+    emoji: '🍉',
+    parts: ['wa', 'ter', 'mel', 'on'],
+    hint: 'Four juicy chunks: wa – ter – mel – on!',
+  },
+  {
+    id: 'ch4',
+    word: 'umbrella',
+    emoji: '☂️',
+    parts: ['um', 'brel', 'la'],
+    hint: 'Split after "um" and "brel": um – brel – la!',
+  },
+  {
+    id: 'ch5',
+    word: 'playground',
+    emoji: '🛝',
+    parts: ['play', 'ground'],
+    hint: 'Two compound words joined together: play + ground!',
+  },
+  {
+    id: 'ch6',
+    word: 'rainbow',
+    emoji: '🌈',
+    parts: ['rain', 'bow'],
+    hint: 'Two friendly words: rain + bow!',
+  },
+];
+
+export const RHYME_ROUNDS = [
+  {
+    id: 'rh1',
+    promptWord: 'moon',
+    emoji: '🌙',
+    rhymeTarget: 'spoon',
+    distractors: ['frog', 'chair'],
+    tip: 'Both "moon" and "spoon" end with the "-oon" sound!',
+  },
+  {
+    id: 'rh2',
+    promptWord: 'star',
+    emoji: '⭐',
+    rhymeTarget: 'car',
+    distractors: ['bird', 'lamp'],
+    tip: '"Star" and "car" share the "-ar" ending sound!',
+  },
+  {
+    id: 'rh3',
+    promptWord: 'train',
+    emoji: '🚂',
+    rhymeTarget: 'rain',
+    distractors: ['clock', 'shoe'],
+    tip: 'Both end with the smooth "-ain" sound!',
+  },
+  {
+    id: 'rh4',
+    promptWord: 'cake',
+    emoji: '🎂',
+    rhymeTarget: 'snake',
+    distractors: ['fish', 'drum'],
+    tip: '"Cake" and "snake" rhyme with "-ake"!',
+  },
+  {
+    id: 'rh5',
+    promptWord: 'frog',
+    emoji: '🐸',
+    rhymeTarget: 'dog',
+    distractors: ['kite', 'sun'],
+    tip: 'Listen to the "-og" ending in "frog" and "dog"!',
+  },
+  {
+    id: 'rh6',
+    promptWord: 'tree',
+    emoji: '🌳',
+    rhymeTarget: 'bee',
+    distractors: ['hat', 'cup'],
+    tip: 'Both "tree" and "bee" end with the long "-ee" sound!',
+  },
+];
+
+export const MEMORY_SETS = [
+  {
+    id: 'mem1',
+    title: 'Digraph & Blend Pairs',
+    pairs: [
+      { key: 'ph', soundLabel: 'ph', clueLabel: '📷 photo', speakSound: 'f sound, p h as in photo', speakClue: 'photo' },
+      { key: 'sh', soundLabel: 'sh', clueLabel: '🐚 shell', speakSound: 'sh sound as in shell', speakClue: 'shell' },
+      { key: 'ch', soundLabel: 'ch', clueLabel: '🪑 chair', speakSound: 'ch sound as in chair', speakClue: 'chair' },
+      { key: 'qu', soundLabel: 'qu', clueLabel: '👑 queen', speakSound: 'kw sound, q u as in queen', speakClue: 'queen' },
+    ],
+  },
+  {
+    id: 'mem2',
+    title: 'Vowel Team Pairs',
+    pairs: [
+      { key: 'ai', soundLabel: 'ai', clueLabel: '🚂 train', speakSound: 'long a, a i as in train', speakClue: 'train' },
+      { key: 'ee', soundLabel: 'ee', clueLabel: '🌳 tree', speakSound: 'long e, e e as in tree', speakClue: 'tree' },
+      { key: 'oa', soundLabel: 'oa', clueLabel: '⛵ boat', speakSound: 'long o, o a as in boat', speakClue: 'boat' },
+      { key: 'igh', soundLabel: 'igh', clueLabel: '☀️ bright', speakSound: 'long i, i g h as in bright', speakClue: 'bright' },
+    ],
+  },
+];
+

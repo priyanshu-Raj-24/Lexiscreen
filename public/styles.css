@@ -488,3 +488,184 @@ p { margin: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 1s linear infinite; }
 @media print { .no-print { display: none !important; } body { background: #fff !important; } }
+
+/* Sticker Shelf & Kid-Friendly Game Animations */
+.sticker-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.sticker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-stone);
+  background: var(--bg-subtle);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-400);
+}
+.sticker-pill.unlocked {
+  border-color: var(--amber-200);
+  background: var(--amber-50);
+  color: var(--amber-900);
+  box-shadow: 0 1px 2px rgba(217, 119, 6, 0.12);
+}
+
+.chop-word-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 2px dashed var(--border-strong);
+  background: rgba(255, 255, 255, 0.85);
+}
+.chop-letter {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  padding: 0.15rem 0.25rem;
+}
+.chop-slot {
+  width: 0.9rem;
+  height: 2.6rem;
+  border-radius: 0.4rem;
+  border: 1px dashed transparent;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-400);
+  font-size: 0.85rem;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+.chop-slot:hover {
+  border-color: var(--amber-600);
+  background: var(--amber-50);
+  color: var(--amber-700);
+}
+.chop-slot.cut {
+  width: 1.5rem;
+  border: 2px solid var(--teal-600);
+  background: var(--teal-50);
+  color: var(--teal-800);
+  font-weight: 700;
+}
+.chop-chunk-chip {
+  border-radius: 0.9rem;
+  border: 2px solid var(--teal-200);
+  background: var(--teal-50);
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--teal-900);
+  cursor: pointer;
+}
+
+.rocket-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--sky-200);
+  background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+  padding: 1.35rem;
+  overflow: hidden;
+}
+.rocket-ship {
+  font-size: 2.8rem;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rocket-ship.launched {
+  transform: translateY(-18px) scale(1.15);
+}
+.rhyme-pod-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 1.1rem;
+  border: 2px solid var(--border-strong);
+  background: #fff;
+  padding: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.12s, background-color 0.15s;
+}
+.rhyme-pod-btn:hover {
+  border-color: var(--sky-700);
+  transform: translateY(-2px);
+}
+.rhyme-pod-btn.correct {
+  border-color: var(--teal-600);
+  background: var(--teal-50);
+  color: var(--teal-900);
+}
+.rhyme-pod-btn.wrong {
+  border-color: #fbbf24;
+  background: var(--amber-50);
+  color: var(--amber-900);
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 640px) {
+  .memory-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.memory-card {
+  height: 6.4rem;
+  border-radius: 1rem;
+  border: 2px solid var(--border-strong);
+  background: #fff;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  transition: transform 0.15s, border-color 0.15s, background-color 0.15s;
+}
+.memory-card.face-down {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  border-color: #0f766e;
+  color: #fff;
+  font-size: 1.5rem;
+}
+.memory-card.face-down:hover {
+  transform: translateY(-2px);
+}
+.memory-card.flipped {
+  border-color: var(--sky-700);
+  background: var(--sky-50);
+  color: var(--sky-900);
+}
+.memory-card.matched {
+  border-color: var(--teal-600);
+  background: var(--teal-50);
+  color: var(--teal-900);
+}
+
