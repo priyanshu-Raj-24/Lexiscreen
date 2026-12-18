@@ -54,6 +54,40 @@ const settingsBtnLabel = document.getElementById('settings-btn-label');
 const settingsModal = document.getElementById('settings-modal');
 const geminiInput = document.getElementById('gemini-key-input');
 
+// Front Entrance Splash (cursor-reveal + Start button)
+const introSplash = document.getElementById('intro-splash');
+const introStartBtn = document.getElementById('intro-start-btn');
+
+if (introSplash && introStartBtn) {
+  const updateSpotlight = (clientX, clientY) => {
+    const rect = introSplash.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    introSplash.style.setProperty('--mx', `${x}px`);
+    introSplash.style.setProperty('--my', `${y}px`);
+    introSplash.classList.add('cursor-active');
+  };
+
+  introSplash.addEventListener('mousemove', (e) => {
+    updateSpotlight(e.clientX, e.clientY);
+  });
+
+  introSplash.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches[0]) {
+      updateSpotlight(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  });
+
+  introSplash.addEventListener('mouseleave', () => {
+    introSplash.classList.remove('cursor-active');
+  });
+
+  introStartBtn.addEventListener('click', () => {
+    introSplash.classList.add('dismissed');
+    document.body.classList.remove('intro-locked');
+  });
+}
+
 // Hydrate static header/modal icons
 document.getElementById('brand-icon-slot').innerHTML = iconSvg('bookOpenCheck', 'icon-md');
 document.getElementById('modal-key-icon').innerHTML = iconSvg('key', 'icon-sm');
