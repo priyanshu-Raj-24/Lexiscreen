@@ -33,112 +33,191 @@ const SIGNALS_TABLE = [
   },
 ];
 
+function getPracticeStats() {
+  try {
+    const raw = localStorage.getItem('lexiscreen_game_progress_v1');
+    if (raw) {
+      const p = JSON.parse(raw);
+      const stars = Number(p.stars || 0);
+      const level = Math.floor(stars / 6) + 1;
+      const pct = Math.min(100, Math.max(10, Math.round(((stars % 6) / 6) * 100)));
+      return { stars, level, pct };
+    }
+  } catch {
+    // ignore
+  }
+  return { stars: 0, level: 1, pct: 12 };
+}
+
 export function renderOverviewView(container, { onNavigate }) {
+  const stats = getPracticeStats();
+
   container.innerHTML = `
     <div class="page-section">
+      <!-- Signature Violet Level & Progress Banner (Mockup Middle Screen) -->
+      <section class="level-banner">
+        <div style="flex:1;min-width:16rem;">
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;">Level ${stats.level}</span>
+            <span style="border-radius:9999px;background:rgba(255,255,255,0.2);padding:0.15rem 0.65rem;font-size:0.72rem;font-weight:600;">${stats.stars} ★ Earned</span>
+            <span style="border-radius:9999px;background:rgba(255,255,255,0.16);padding:0.15rem 0.65rem;font-size:0.72rem;font-weight:600;">Screening Aid · Not a Diagnosis</span>
+          </div>
+          <p style="margin-top:0.35rem;font-size:0.875rem;color:rgba(255,255,255,0.92);">
+            This is your first step to noticing reading patterns &amp; building confidence!
+          </p>
+          <div class="level-progress-wrap">
+            <div class="level-progress-fill" style="width:${stats.pct}%;">
+              <span class="level-progress-knob"></span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.85rem;">
+          <div style="font-size:3rem;line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.2));">🏆</div>
+        </div>
+      </section>
+
+      <!-- 5 Circular Quick-Action Discs -->
+      <section class="quick-circle-row" aria-label="Quick Actions">
+        <button type="button" class="quick-circle-btn" data-go="screen">
+          <span class="quick-circle-disc">📝</span>
+          <span>Screening</span>
+        </button>
+        <button type="button" class="quick-circle-btn" data-go="games">
+          <span class="quick-circle-disc">🎮</span>
+          <span>Games</span>
+        </button>
+        <button type="button" class="quick-circle-btn" data-scroll="signals-section">
+          <span class="quick-circle-disc">🔍</span>
+          <span>Signals</span>
+        </button>
+        <button type="button" class="quick-circle-btn" data-go="dashboard">
+          <span class="quick-circle-disc">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="quick-circle-btn" data-scroll="safeguards-section">
+          <span class="quick-circle-disc">🛡️</span>
+          <span>Safeguards</span>
+        </button>
+      </section>
+
+      <!-- Core Hero Card -->
       <section class="card-hero">
         <div class="hero-grid">
-          <div style="display:flex;flex-direction:column;gap:1.1rem;">
+          <div style="display:flex;flex-direction:column;gap:0.95rem;">
             <div>
-              <span class="pill-teal">${iconSvg('alert')} <span>Early Screening Aid — Not a Medical Diagnosis</span></span>
+              <span class="pill-teal">${iconSvg('sparkles')} <span>Early Screening + Playful Practice</span></span>
             </div>
             <h1 class="hero-h1">
-              Spot early signs of dyslexia from a child’s
-              <span class="text-teal">handwriting</span> and
-              <span class="text-teal">reading voice</span>.
+              Spot early signs from <span class="circled-word">handwriting</span> &amp;
+              <span class="italic-accent">reading voice</span>.
             </h1>
             <p class="lead-p">
               Many children who struggle with reading or spelling are never assessed and get
-              labelled as lazy or slow instead. LexiScreen helps parents and teachers take the
-              first step: noticing overlapping patterns in under two minutes, with a
-              plain-language report to start a conversation with a specialist.
+              labelled as lazy or slow instead. LexiScreen checks two simple inputs in under
+              two minutes and pairs plain-language reports with 6 confidence-building games.
             </p>
-            <div style="display:flex;flex-wrap:wrap;gap:0.65rem;padding-top:0.25rem;">
+            <div style="display:flex;flex-wrap:wrap;gap:0.65rem;padding-top:0.2rem;">
               <button type="button" class="btn btn-primary" data-go="screen">
                 <span>Start 2-Minute Screening</span>
                 ${iconSvg('arrowRight')}
               </button>
-              <button type="button" class="btn btn-outline" data-go="dashboard">
-                <span>View Teacher Dashboard</span>
+              <button type="button" class="btn btn-peach" data-go="games">
+                <span>Play 6 Practice Games</span>
               </button>
-              <button type="button" class="btn btn-soft-teal" data-go="games">
-                <span>Try Practice Games</span>
-              </button>
-            </div>
-            <div class="muted-xs" style="display:flex;flex-wrap:wrap;gap:1rem;padding-top:0.25rem;">
-              <span style="display:inline-flex;align-items:center;gap:0.35rem;">${iconSvg('trash')} Raw photos &amp; audio deleted immediately after analysis</span>
-              <span style="display:inline-flex;align-items:center;gap:0.35rem;">${iconSvg('lock')} Consent required before any upload</span>
             </div>
           </div>
 
-          <div class="pipeline-box">
+          <div class="pipeline-box" style="background:rgba(255,255,255,0.85);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
               <span class="muted-xs" style="font-weight:700;text-transform:uppercase;">Parallel Screening Flow</span>
-              <span class="badge badge-teal font-mono" style="font-size:0.68rem;">Multi-signal rule</span>
+              <span class="badge badge-teal font-mono">Multi-signal rule</span>
             </div>
-            <div style="display:flex;flex-direction:column;gap:0.75rem;">
-              <div class="grid-2">
+            <div style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="grid-2" style="gap:0.65rem;">
                 <div class="mini-card">
-                  <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;font-weight:700;color:var(--teal-800);margin-bottom:0.35rem;">
-                    ${iconSvg('camera')} <span>Handwriting Track</span>
+                  <div style="display:flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:700;color:var(--violet-700);margin-bottom:0.3rem;">
+                    ${iconSvg('camera')} <span>Handwriting</span>
                   </div>
-                  <p class="muted-xs">Cleanup (crop, deskew, contrast) → reversal, phonetic spelling &amp; spacing checks.</p>
+                  <p class="muted-xs">Canvas cleanup → reversals, phonetic spelling &amp; spacing.</p>
                 </div>
                 <div class="mini-card">
-                  <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;font-weight:700;color:var(--teal-800);margin-bottom:0.35rem;">
-                    ${iconSvg('mic')} <span>30s Reading Track</span>
+                  <div style="display:flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:700;color:var(--violet-700);margin-bottom:0.3rem;">
+                    ${iconSvg('mic')} <span>30s Voice</span>
                   </div>
-                  <p class="muted-xs">Noise check &amp; word timestamps → hesitations, skips, repetitions &amp; pace.</p>
+                  <p class="muted-xs">Pause &amp; pace check → hesitations, skips &amp; repetitions.</p>
                 </div>
               </div>
               <div style="text-align:center;">
-                <span class="badge badge-stone badge-pill">Rule-Based Scoring Layer (Weighted Checklist)</span>
+                <span class="badge badge-amber">Rule-Based Scoring Layer</span>
               </div>
-              <div style="border-radius:0.75rem;border:1px solid var(--teal-200);background:var(--teal-50);padding:0.85rem;">
-                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;font-weight:700;color:var(--teal-900);">
-                  <span style="display:inline-flex;align-items:center;gap:0.4rem;">${iconSvg('fileText')} Plain-Language Report + PDF</span>
-                  <span class="badge badge-stone font-mono" style="font-size:0.65rem;">LOW / MODERATE / HIGH</span>
+              <div style="border-radius:1rem;border:1px solid var(--border-strong);background:var(--violet-50);padding:0.8rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;font-weight:700;color:var(--ink-900);">
+                  <span>Plain-Language Report + PDF</span>
+                  <span class="badge badge-stone font-mono" style="font-size:0.65rem;">LOW / MOD / HIGH</span>
                 </div>
-                <p class="muted-xs" style="color:var(--teal-800);margin-top:0.3rem;">
-                  Highlights specific examples and practical next steps, then purges raw files.
-                </p>
+                <p class="muted-xs" style="margin-top:0.25rem;">Raw photos &amp; audio are deleted immediately after analysis.</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section style="display:flex;flex-direction:column;gap:0.9rem;">
-        <div>
-          <h2 class="section-h2">Who LexiScreen is built for</h2>
-          <p class="muted-sm">Designed to bridge the gap before formal diagnosis—especially where specialist assessments are hard to reach.</p>
-        </div>
-        <div class="grid-3">
-          <div class="card">
-            <div class="icon-box icon-box-teal" style="margin-bottom:0.75rem;">${iconSvg('shieldCheck', 'icon-md')}</div>
-            <h3 style="font-size:1rem;font-weight:700;">Parents</h3>
-            <p class="muted-sm" style="margin-top:0.4rem;">A private, calm first check at home when a child struggles with reading or spelling, with clear guidance on whether to seek an evaluation.</p>
+      <!-- Illustrated Action Cards (Mockup Lessons/Games Style with ↗ Buttons) -->
+      <section class="grid-3">
+        <button type="button" class="feature-card-mock" data-go="screen">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span class="icon-box icon-box-teal">${iconSvg('clipboardCheck', 'icon-md')}</span>
+              <span class="font-display" style="font-size:1.05rem;font-weight:700;">Screening</span>
+            </div>
+            <span class="circle-arrow-btn" aria-hidden="true">↗</span>
           </div>
-          <div class="card">
-            <div class="icon-box icon-box-amber" style="margin-bottom:0.75rem;">${iconSvg('clipboardCheck', 'icon-md')}</div>
-            <h3 style="font-size:1rem;font-weight:700;">Teachers &amp; Schools</h3>
-            <p class="muted-sm" style="margin-top:0.4rem;">A fast way to notice which students may need reading support, plus a class overview dashboard and PDF summary to share with families.</p>
+          <p class="muted-sm">Upload a handwriting photo and record 30s reading to get a clear, non-diagnostic indicator report &amp; PDF.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge badge-teal">English + हिन्दी</span>
+            <span style="font-size:1.8rem;">✍️</span>
           </div>
-          <div class="card">
-            <div class="icon-box icon-box-slate" style="margin-bottom:0.75rem;">${iconSvg('bookOpenCheck', 'icon-md')}</div>
-            <h3 style="font-size:1rem;font-weight:700;">Special Educators &amp; Counsellors</h3>
-            <p class="muted-sm" style="margin-top:0.4rem;">A structured checklist of observed handwriting and fluency patterns to start an informed assessment conversation.</p>
+        </button>
+
+        <button type="button" class="feature-card-mock" data-go="games">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span class="icon-box icon-box-amber">${iconSvg('gamepad', 'icon-md')}</span>
+              <span class="font-display" style="font-size:1.05rem;font-weight:700;">Games</span>
+            </div>
+            <span class="circle-arrow-btn" aria-hidden="true">↗</span>
           </div>
-        </div>
+          <p class="muted-sm">6 calm multisensory games for b/d reversals, phonics tiles, syllable chopping, rhyming rockets &amp; fluency.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge badge-amber">6 Kid-Safe Games</span>
+            <span style="font-size:1.8rem;">🚀</span>
+          </div>
+        </button>
+
+        <button type="button" class="feature-card-mock" data-go="dashboard">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span class="icon-box icon-box-sky">${iconSvg('dashboard', 'icon-md')}</span>
+              <span class="font-display" style="font-size:1.05rem;font-weight:700;">Dashboard</span>
+            </div>
+            <span class="circle-arrow-btn" aria-hidden="true">↗</span>
+          </div>
+          <p class="muted-sm">Teacher overview of flagged students, CSV class export, and shareable specialist summaries (scores only).</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge badge-sky">0 Bytes Raw Media</span>
+            <span style="font-size:1.8rem;">🏫</span>
+          </div>
+        </button>
       </section>
 
-      <section class="card">
+      <!-- What the System Checks -->
+      <section class="card" id="signals-section">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:1rem;">
           <div>
             <h2 class="section-h2">What the system checks</h2>
             <p class="muted-sm">No single signal decides the result. The scoring layer only raises the indicator when several signals appear together.</p>
           </div>
-          <span class="badge badge-stone badge-pill">6 Documented Signals · 2 Parallel Tracks</span>
+          <span class="badge badge-teal">6 Documented Signals · 2 Parallel Tracks</span>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -160,9 +239,10 @@ export function renderOverviewView(container, { onNavigate }) {
         </div>
       </section>
 
-      <section class="grid-2">
-        <div class="card" style="border-color:var(--teal-200);background:rgba(240,253,250,0.45);">
-          <h2 class="section-h2" style="color:var(--teal-900);margin-bottom:0.65rem;">Privacy &amp; Ethics Safeguards</h2>
+      <!-- Safeguards & Open Limitations -->
+      <section class="grid-2" id="safeguards-section">
+        <div class="card" style="background:linear-gradient(155deg,#ffffff,#f4f1fe);">
+          <h2 class="section-h2" style="color:var(--violet-700);margin-bottom:0.65rem;">Privacy &amp; Ethics Safeguards</h2>
           <ul class="muted-sm" style="padding-left:1.1rem;margin:0;display:flex;flex-direction:column;gap:0.45rem;">
             <li>Mandatory consent screen before any photo or voice recording.</li>
             <li>Raw handwriting photos and audio clips are deleted right after analysis.</li>
@@ -170,7 +250,7 @@ export function renderOverviewView(container, { onNavigate }) {
             <li>Never uses stigmatizing labels—uses “possible indicators” and suggests considering a specialist assessment.</li>
           </ul>
         </div>
-        <div class="card" style="border-color:var(--amber-200);background:rgba(255,251,235,0.5);">
+        <div class="card" style="background:linear-gradient(155deg,#ffffff,#fef6ec);">
           <h2 class="section-h2" style="color:var(--amber-900);margin-bottom:0.65rem;">Open Limitations &amp; Roadmap</h2>
           <ul class="muted-sm" style="padding-left:1.1rem;margin:0;display:flex;flex-direction:column;gap:0.45rem;">
             <li>Dyslexia has no single handwriting or voice signature—LexiScreen flags patterns, it cannot confirm anything.</li>
@@ -180,24 +260,16 @@ export function renderOverviewView(container, { onNavigate }) {
           </ul>
         </div>
       </section>
-
-      <section class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-        <div style="display:flex;align-items:center;gap:0.85rem;">
-          <div class="icon-box icon-box-teal">${iconSvg('sparkles', 'icon-md')}</div>
-          <div>
-            <h3 style="font-size:1rem;font-weight:700;">Ready to try the live screening workflow?</h3>
-            <p class="muted-sm">Upload your own handwriting photo &amp; voice clip, or test with built-in school samples.</p>
-          </div>
-        </div>
-        <button type="button" class="btn btn-primary" data-go="screen">
-          <span>Launch Screening Tool</span>
-          ${iconSvg('arrowRight')}
-        </button>
-      </section>
     </div>
   `;
 
   container.querySelectorAll('[data-go]').forEach((btn) => {
     btn.addEventListener('click', () => onNavigate(btn.getAttribute('data-go')));
+  });
+  container.querySelectorAll('[data-scroll]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-scroll'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   });
 }

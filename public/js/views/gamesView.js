@@ -24,6 +24,69 @@ const STICKER_BADGES = [
   { stars: 18, label: '🦁 Reading Champion' },
 ];
 
+const GAME_CATALOG = [
+  {
+    id: 'mirror',
+    numWord: 'One',
+    title: 'Mirror Letter Spotter',
+    category: 'letters',
+    desc: 'Spot b/d, p/q, and was/saw with audio & shape tricks.',
+    emoji: '👀',
+    total: MIRROR_ROUNDS.length,
+    getDone: (p) => Math.min(MIRROR_ROUNDS.length, p.mirrorSolved),
+  },
+  {
+    id: 'sound-builder',
+    numWord: 'Two',
+    title: 'Sound-to-Letter Builder',
+    category: 'letters',
+    desc: 'Snap phoneme tiles together to master tricky spellings.',
+    emoji: '🧩',
+    total: SOUND_PUZZLES.length,
+    getDone: (p) => Math.min(SOUND_PUZZLES.length, p.soundSolved),
+  },
+  {
+    id: 'fluency-ruler',
+    numWord: 'Three',
+    title: 'Syllable & Rhythm Reader',
+    category: 'fluency',
+    desc: 'Follow the colored reading ruler with syllable dots.',
+    emoji: '📖',
+    total: 6,
+    getDone: (p) => Math.min(6, p.fluencyLinesRead),
+  },
+  {
+    id: 'chopper',
+    numWord: 'Four',
+    title: 'Word-Split Chopper',
+    category: 'letters',
+    desc: 'Slice big scary words into friendly syllable beats.',
+    emoji: '✂️',
+    total: CHOPPER_WORDS.length,
+    getDone: (p) => Math.min(CHOPPER_WORDS.length, p.chopperSolved),
+  },
+  {
+    id: 'rhyme-rocket',
+    numWord: 'Five',
+    title: 'Rhyme Rocket Launch',
+    category: 'fluency',
+    desc: 'Pick the rhyming fuel pod to blast your rocket up!',
+    emoji: '🚀',
+    total: RHYME_ROUNDS.length,
+    getDone: (p) => Math.min(RHYME_ROUNDS.length, p.rhymeSolved),
+  },
+  {
+    id: 'memory-match',
+    numWord: 'Six',
+    title: 'Memory Sound-Match',
+    category: 'memory',
+    desc: 'Flip cards to match phonics sounds with picture words.',
+    emoji: '🃏',
+    total: MEMORY_SETS.length,
+    getDone: (p) => Math.min(MEMORY_SETS.length, p.memorySolved),
+  },
+];
+
 function speakText(text, enabled, rate = 0.88) {
   if (!enabled || !('speechSynthesis' in window)) return;
   try {
@@ -61,6 +124,8 @@ function buildMemoryDeck(setIdx) {
 
 export function createGamesController() {
   let activeGame = 'mirror';
+  let categoryFilter = 'all';
+  let gameSearch = '';
   let voiceEnabled = true;
   let wideSpacing = true;
   let tint = 'cream';
@@ -88,19 +153,19 @@ export function createGamesController() {
     }
   };
 
-  // Game 1: Mirror Letter Spotter
+  // Game 1
   let mirrorIdx = 0;
   let mirrorSelected = null;
   let mirrorHintVisible = false;
   let mirrorSuccess = false;
 
-  // Game 2: Sound-to-Letter Builder
+  // Game 2
   let puzzleIdx = 0;
   let pickedTileIndices = [];
   let puzzleSolved = false;
   let puzzleNudge = '';
 
-  // Game 3: Syllable & Rhythm Reader
+  // Game 3
   let storyIdx = 0;
   let activeLineIdx = 0;
   let activeWordIdx = null;
@@ -108,18 +173,18 @@ export function createGamesController() {
   let paceWpm = 65;
   let pacingTimer = null;
 
-  // Game 4: Word-Split Chopper
+  // Game 4
   let chopIdx = 0;
   let chopCuts = new Set();
   let chopSolved = false;
   let chopFeedback = '';
 
-  // Game 5: Rhyme Rocket Launch
+  // Game 5
   let rhymeIdx = 0;
   let rhymePicked = null;
   let rhymeLaunched = false;
 
-  // Game 6: Memory Sound-Match
+  // Game 6
   let memorySetIdx = 0;
   let memoryDeck = buildMemoryDeck(0);
   let flippedIndices = [];
@@ -150,6 +215,18 @@ export function createGamesController() {
   }
 
   function render(container) {
+    const level = Math.floor(progress.stars / 6) + 1;
+    const levelPct = Math.min(100, Math.max(10, Math.round(((progress.stars % 6) / 6) * 100)));
+
+    const filteredGames = GAME_CATALOG.filter((g) => {
+      if (categoryFilter !== 'all' && g.category !== categoryFilter) return false;
+      if (gameSearch.trim()) {
+        const q = gameSearch.toLowerCase();
+        return g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
+      }
+      return true;
+    });
+
     const currentMirror = MIRROR_ROUNDS[mirrorIdx % MIRROR_ROUNDS.length];
     const mirrorChoices = deterministicShuffle(
       [currentMirror.targetLetter, ...currentMirror.distractors],
@@ -180,33 +257,46 @@ export function createGamesController() {
 
     container.innerHTML = `
       <div class="container-medium" style="display:flex;flex-direction:column;gap:1.25rem;">
-        <!-- Header & Sticker Rewards -->
-        <div class="card" style="display:flex;flex-direction:column;gap:1rem;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+        <!-- Mockup Right-Screen Style Header + Level Bar -->
+        <div class="card" style="background:linear-gradient(155deg,#ffffff 0%,#ede8fc 100%);display:flex;flex-direction:column;gap:1rem;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;">
             <div>
-              <span class="pill-teal">${iconSvg('sparkles')} <span>Playful Multisensory Arcade</span></span>
-              <h1 class="font-display" style="margin-top:0.45rem;font-size:1.5rem;font-weight:700;">Fun Reading &amp; Phonics Games</h1>
-              <p class="muted-sm">Six calm, kid-friendly games to collect stars, unlock animal stickers, and build reading confidence.</p>
+              <h1 class="font-display" style="font-size:1.85rem;font-weight:700;line-height:1.15;color:var(--ink-900);">
+                Pick a New<br /><span class="italic-accent">Practice Game</span>
+              </h1>
             </div>
             <div style="display:flex;align-items:center;gap:0.75rem;">
-              <div style="display:flex;align-items:center;gap:0.5rem;border-radius:1rem;border:1px solid var(--amber-200);background:var(--amber-50);padding:0.6rem 1rem;">
-                <span style="color:var(--amber-600);">${iconSvg('star', 'icon-md')}</span>
+              <div style="border-radius:1rem;background:var(--violet-600);color:#fff;padding:0.55rem 0.95rem;display:flex;align-items:center;gap:0.65rem;">
+                <span style="font-size:1.35rem;">🏆</span>
                 <div>
-                  <div class="font-mono" style="font-size:1.25rem;font-weight:700;color:var(--amber-950);line-height:1;">${progress.stars}</div>
-                  <div style="font-size:0.65rem;font-weight:700;color:var(--amber-800);text-transform:uppercase;">Stars</div>
+                  <div class="font-display" style="font-size:0.85rem;font-weight:700;">Level ${level} · ${progress.stars} ★</div>
+                  <div style="height:0.35rem;width:6.5rem;border-radius:9999px;background:rgba(255,255,255,0.25);margin-top:0.25rem;overflow:hidden;">
+                    <div style="height:100%;width:${levelPct}%;background:var(--peach-400);border-radius:9999px;"></div>
+                  </div>
                 </div>
               </div>
-              <div class="muted-xs" style="border-radius:0.9rem;border:1px solid var(--border-stone);background:var(--bg-subtle);padding:0.55rem 0.85rem;">
-                <div>Badges: <strong>${STICKER_BADGES.filter((b) => progress.stars >= b.stars).length}/${STICKER_BADGES.length}</strong></div>
-                <div>Activities done: <strong>${
-                  progress.mirrorSolved +
-                  progress.soundSolved +
-                  progress.fluencyLinesRead +
-                  progress.chopperSolved +
-                  progress.rhymeSolved +
-                  progress.memorySolved
-                }</strong></div>
-              </div>
+            </div>
+          </div>
+
+          <!-- Search Bar + Category Filter Pills -->
+          <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
+            <div class="search-pill-bar" style="flex:1;min-width:14rem;">
+              ${iconSvg('search')}
+              <input type="text" id="gm-search" value="${escapeHtml(gameSearch)}" placeholder="Search games (e.g. rhyme, mirror, chopper)..." />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              ${[
+                { id: 'all', label: 'All' },
+                { id: 'letters', label: 'Letters & Spelling' },
+                { id: 'fluency', label: 'Fluency & Rhymes' },
+                { id: 'memory', label: 'Memory' },
+              ]
+                .map(
+                  (c) => `<button type="button" data-cat="${c.id}" class="btn btn-sm ${
+                    categoryFilter === c.id ? 'btn-primary' : 'btn-outline'
+                  }">${escapeHtml(c.label)}</button>`
+                )
+                .join('')}
             </div>
           </div>
 
@@ -219,8 +309,37 @@ export function createGamesController() {
           </div>
         </div>
 
+        <!-- Lesson/Game Cards Grid (Mockup Right-Screen Style) -->
+        <div class="grid-3">
+          ${filteredGames
+            .map((g) => {
+              const done = g.getDone(progress);
+              const isSelected = activeGame === g.id;
+              return `
+              <div class="feature-card-mock" data-pick-game="${g.id}" style="${
+                isSelected ? 'border-color:var(--violet-600);box-shadow:0 0 0 2px rgba(120,104,205,0.28);' : ''
+              }">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+                  <div class="font-display" style="font-size:1rem;font-weight:700;line-height:1.35;color:var(--ink-900);">
+                    Game <span class="circled-word">${escapeHtml(g.numWord)}</span> ${escapeHtml(g.title)}
+                  </div>
+                  <span class="badge" style="background:var(--ink-900);color:#fff;font-family:var(--font-mono);flex-shrink:0;">${done}/${g.total}</span>
+                </div>
+                <p class="muted-xs">${escapeHtml(g.desc)}</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.25rem;">
+                  <button type="button" class="btn btn-sm ${isSelected ? 'btn-primary' : 'btn-peach'}" data-start-game="${g.id}">
+                    ${isSelected ? 'Playing' : 'Start'}
+                  </button>
+                  <span style="font-size:2rem;line-height:1;">${g.emoji}</span>
+                </div>
+              </div>
+              `;
+            })
+            .join('')}
+        </div>
+
         <!-- Comfort Toolbar -->
-        <div class="card" style="padding:0.8rem 1rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;font-size:0.75rem;">
+        <div class="card" style="padding:0.75rem 1rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;font-size:0.75rem;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem;">
             <span style="font-weight:700;color:var(--ink-600);">Reading Tint:</span>
             ${Object.entries(TINTS)
@@ -237,96 +356,21 @@ export function createGamesController() {
           </div>
         </div>
 
-        <!-- 6-Game Selector Grid -->
-        <div class="grid-3">
-          <button type="button" data-game="mirror" class="card" style="text-align:left;cursor:pointer;padding:0.95rem;${
-            activeGame === 'mirror' ? 'border-color:var(--teal-700);background:rgba(240,253,250,0.75);' : ''
-          }">
-            <div style="display:flex;gap:0.7rem;align-items:flex-start;">
-              <div class="icon-box" style="background:var(--teal-700);color:#fff;">${iconSvg('eye', 'icon-md')}</div>
-              <div>
-                <div class="font-display" style="font-size:0.9rem;font-weight:700;">1. Mirror Letter Spotter</div>
-                <p class="muted-xs" style="margin-top:0.2rem;">Spot b/d, p/q &amp; was/saw with shape tricks.</p>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" data-game="sound-builder" class="card" style="text-align:left;cursor:pointer;padding:0.95rem;${
-            activeGame === 'sound-builder' ? 'border-color:var(--teal-700);background:rgba(240,253,250,0.75);' : ''
-          }">
-            <div style="display:flex;gap:0.7rem;align-items:flex-start;">
-              <div class="icon-box" style="background:var(--amber-600);color:#fff;">${iconSvg('sparkles', 'icon-md')}</div>
-              <div>
-                <div class="font-display" style="font-size:0.9rem;font-weight:700;">2. Sound-to-Letter Builder</div>
-                <p class="muted-xs" style="margin-top:0.2rem;">Snap phoneme tiles to build tricky words.</p>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" data-game="fluency-ruler" class="card" style="text-align:left;cursor:pointer;padding:0.95rem;${
-            activeGame === 'fluency-ruler' ? 'border-color:var(--teal-700);background:rgba(240,253,250,0.75);' : ''
-          }">
-            <div style="display:flex;gap:0.7rem;align-items:flex-start;">
-              <div class="icon-box" style="background:var(--sky-700);color:#fff;">${iconSvg('bookOpenCheck', 'icon-md')}</div>
-              <div>
-                <div class="font-display" style="font-size:0.9rem;font-weight:700;">3. Syllable &amp; Rhythm Reader</div>
-                <p class="muted-xs" style="margin-top:0.2rem;">Guided reading ruler with syllable dots.</p>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" data-game="chopper" class="card" style="text-align:left;cursor:pointer;padding:0.95rem;${
-            activeGame === 'chopper' ? 'border-color:var(--teal-700);background:rgba(240,253,250,0.75);' : ''
-          }">
-            <div style="display:flex;gap:0.7rem;align-items:flex-start;">
-              <div class="icon-box" style="background:#7c3aed;color:#fff;font-size:1.1rem;">✂️</div>
-              <div>
-                <div class="font-display" style="font-size:0.9rem;font-weight:700;">4. Word-Split Chopper</div>
-                <p class="muted-xs" style="margin-top:0.2rem;">Slice long words into bite-sized syllable beats!</p>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" data-game="rhyme-rocket" class="card" style="text-align:left;cursor:pointer;padding:0.95rem;${
-            activeGame === 'rhyme-rocket' ? 'border-color:var(--teal-700);background:rgba(240,253,250,0.75);' : ''
-          }">
-            <div style="display:flex;gap:0.7rem;align-items:flex-start;">
-              <div class="icon-box" style="background:#0284c7;color:#fff;font-size:1.1rem;">🚀</div>
-              <div>
-                <div class="font-display" style="font-size:0.9rem;font-weight:700;">5. Rhyme Rocket Launch</div>
-                <p class="muted-xs" style="margin-top:0.2rem;">Pick the rhyming fuel pod to blast off!</p>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" data-game="memory-match" class="card" style="text-align:left;cursor:pointer;padding:0.95rem;${
-            activeGame === 'memory-match' ? 'border-color:var(--teal-700);background:rgba(240,253,250,0.75);' : ''
-          }">
-            <div style="display:flex;gap:0.7rem;align-items:flex-start;">
-              <div class="icon-box" style="background:#e11d48;color:#fff;font-size:1.1rem;">🃏</div>
-              <div>
-                <div class="font-display" style="font-size:0.9rem;font-weight:700;">6. Memory Sound-Match</div>
-                <p class="muted-xs" style="margin-top:0.2rem;">Flip cards to match sounds with picture words.</p>
-              </div>
-            </div>
-          </button>
-        </div>
-
         <!-- ACTIVE GAME STAGE -->
-        <div class="card ${TINTS[tint].cls} ${wideSpacing ? 'wide-spacing' : ''}" style="border-radius:1.5rem;padding:2rem;">
+        <div id="gm-active-stage" class="card ${TINTS[tint].cls} ${wideSpacing ? 'wide-spacing' : ''}" style="border-radius:1.75rem;padding:2rem;">
           ${
             activeGame === 'mirror'
               ? `
               <div style="max-width:38rem;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:1.25rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;" class="muted-xs">
-                  <span style="font-weight:700;">Round ${(mirrorIdx % MIRROR_ROUNDS.length) + 1} of ${MIRROR_ROUNDS.length}</span>
+                  <span style="font-weight:700;">Mirror Letter Spotter · Round ${(mirrorIdx % MIRROR_ROUNDS.length) + 1} of ${MIRROR_ROUNDS.length}</span>
                   <button type="button" class="btn btn-outline btn-sm" id="gm-mirror-tip">Shape Tip</button>
                 </div>
                 <div>
                   <p class="muted-sm">Listen and tap the matching card:</p>
                   <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0.75rem;margin-top:0.5rem;">
                     <span class="font-display" style="font-size:1.75rem;font-weight:700;">${escapeHtml(currentMirror.phoneticCue)}</span>
-                    <button type="button" class="btn btn-primary btn-sm" style="border-radius:9999px;" id="gm-mirror-hear">${iconSvg('volume')} <span>Hear It</span></button>
+                    <button type="button" class="btn btn-primary btn-sm" id="gm-mirror-hear">${iconSvg('volume')} <span>Hear It</span></button>
                   </div>
                 </div>
                 <div class="grid-4">
@@ -341,15 +385,15 @@ export function createGamesController() {
                 </div>
                 ${
                   mirrorHintVisible && !mirrorSuccess
-                    ? `<div style="border-radius:0.9rem;border:1px solid var(--amber-200);background:var(--amber-50);padding:0.9rem;font-size:0.875rem;color:var(--amber-950);"><strong>Helpful tip:</strong> ${escapeHtml(currentMirror.mnemonicHint)}</div>`
+                    ? `<div style="border-radius:1rem;border:1px solid var(--peach-400);background:var(--peach-100);padding:0.9rem;font-size:0.875rem;color:var(--ink-900);"><strong>Helpful tip:</strong> ${escapeHtml(currentMirror.mnemonicHint)}</div>`
                     : ''
                 }
                 ${
                   mirrorSuccess
-                    ? `<div style="border-radius:0.9rem;border:1px solid var(--teal-200);background:var(--teal-50);padding:1rem;display:flex;flex-direction:column;gap:0.65rem;align-items:center;">
+                    ? `<div style="border-radius:1rem;border:1px solid var(--teal-200);background:var(--teal-50);padding:1rem;display:flex;flex-direction:column;gap:0.65rem;align-items:center;">
                         <div style="font-weight:700;color:var(--teal-900);display:flex;align-items:center;gap:0.4rem;">${iconSvg('checkCircle')} Spot on! +1 Star</div>
                         <p class="muted-sm" style="color:var(--teal-900);">“${escapeHtml(currentMirror.sentence)}”</p>
-                        <button type="button" class="btn btn-primary" id="gm-mirror-next">Next Card</button>
+                        <button type="button" class="btn btn-peach" id="gm-mirror-next">Next Card →</button>
                       </div>`
                     : ''
                 }
@@ -359,15 +403,15 @@ export function createGamesController() {
               ? `
               <div style="max-width:38rem;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:1.25rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;" class="muted-xs">
-                  <span style="font-weight:700;">Word ${(puzzleIdx % SOUND_PUZZLES.length) + 1} of ${SOUND_PUZZLES.length}</span>
+                  <span style="font-weight:700;">Sound-to-Letter Builder · Word ${(puzzleIdx % SOUND_PUZZLES.length) + 1} of ${SOUND_PUZZLES.length}</span>
                   <button type="button" class="btn btn-outline btn-sm" id="gm-puzzle-clear">${iconSvg('refresh')} <span>Clear Tiles</span></button>
                 </div>
                 <div>
                   <div style="font-size:2.4rem;">${currentPuzzle.emoji}</div>
                   <h2 class="section-h2" style="margin-top:0.35rem;">${escapeHtml(currentPuzzle.clue)}</h2>
-                  <button type="button" class="btn btn-amber btn-sm" style="border-radius:9999px;margin-top:0.65rem;" id="gm-puzzle-hear">${iconSvg('volume')} <span>Hear Word</span></button>
+                  <button type="button" class="btn btn-peach btn-sm" style="margin-top:0.65rem;" id="gm-puzzle-hear">${iconSvg('volume')} <span>Hear Word</span></button>
                 </div>
-                <div style="min-height:4.8rem;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0.5rem;border-radius:1rem;border:2px dashed var(--border-strong);background:rgba(255,255,255,0.8);padding:0.9rem;">
+                <div style="min-height:4.8rem;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0.5rem;border-radius:1.1rem;border:2px dashed var(--border-strong);background:rgba(255,255,255,0.85);padding:0.9rem;">
                   ${
                     pickedTileIndices.length === 0
                       ? `<span class="muted-sm" style="color:var(--ink-400);">Tap sound tiles below in order to build the word...</span>`
@@ -384,15 +428,15 @@ export function createGamesController() {
                 </div>
                 ${
                   puzzleNudge && !puzzleSolved
-                    ? `<div style="border-radius:0.85rem;border:1px solid var(--amber-200);background:var(--amber-50);padding:0.85rem;font-size:0.875rem;color:var(--amber-950);">${escapeHtml(puzzleNudge)}</div>`
+                    ? `<div style="border-radius:0.85rem;border:1px solid var(--peach-400);background:var(--peach-100);padding:0.85rem;font-size:0.875rem;color:var(--ink-900);">${escapeHtml(puzzleNudge)}</div>`
                     : ''
                 }
                 ${
                   puzzleSolved
-                    ? `<div style="border-radius:0.9rem;border:1px solid var(--teal-200);background:var(--teal-50);padding:1rem;display:flex;flex-direction:column;gap:0.65rem;align-items:center;">
+                    ? `<div style="border-radius:1rem;border:1px solid var(--teal-200);background:var(--teal-50);padding:1rem;display:flex;flex-direction:column;gap:0.65rem;align-items:center;">
                         <div style="font-weight:700;color:var(--teal-900);">You built “${escapeHtml(builtWord)}”! +2 Stars</div>
                         <p class="muted-sm" style="color:var(--teal-900);">${escapeHtml(currentPuzzle.phoneticTrapNote)}</p>
-                        <button type="button" class="btn btn-primary" id="gm-puzzle-next">Next Word</button>
+                        <button type="button" class="btn btn-peach" id="gm-puzzle-next">Next Word →</button>
                       </div>`
                     : ''
                 }
@@ -408,7 +452,7 @@ export function createGamesController() {
                   </div>
                   <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
                     <button type="button" id="gm-syllable-btn" class="btn btn-sm ${showSyllables ? 'btn-soft-teal' : 'btn-outline'}">Syllable Dots: ${showSyllables ? 'ON' : 'OFF'}</button>
-                    <div style="display:flex;align-items:center;gap:0.4rem;border-radius:0.6rem;border:1px solid var(--border-strong);background:#fff;padding:0.35rem 0.65rem;font-size:0.75rem;">
+                    <div style="display:flex;align-items:center;gap:0.4rem;border-radius:9999px;border:1px solid var(--border-strong);background:#fff;padding:0.35rem 0.75rem;font-size:0.75rem;">
                       <span>Pace:</span>
                       <input type="range" id="gm-wpm-range" min="40" max="100" step="5" value="${paceWpm}" style="width:5rem;" />
                       <span class="font-mono" style="font-weight:700;">${paceWpm} WPM</span>
@@ -444,7 +488,7 @@ export function createGamesController() {
                         : `<button type="button" class="btn btn-sky btn-sm" id="gm-start-pace">${iconSvg('play')} <span>Guide This Line Aloud</span></button>`
                     }
                   </div>
-                  <button type="button" class="btn btn-primary" id="gm-line-done">${iconSvg('checkCircle')} <span>I Read This Line! (+1 Star)</span></button>
+                  <button type="button" class="btn btn-peach" id="gm-line-done">${iconSvg('checkCircle')} <span>I Read This Line! (+1 Star)</span></button>
                 </div>
               </div>
               `
@@ -452,13 +496,13 @@ export function createGamesController() {
               ? `
               <div style="max-width:40rem;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:1.25rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;" class="muted-xs">
-                  <span style="font-weight:700;">Word ${(chopIdx % CHOPPER_WORDS.length) + 1} of ${CHOPPER_WORDS.length} · Needs ${chopTargets.length} cut(s)</span>
+                  <span style="font-weight:700;">Word-Split Chopper · Word ${(chopIdx % CHOPPER_WORDS.length) + 1} of ${CHOPPER_WORDS.length} (${chopTargets.length} cuts)</span>
                   <button type="button" class="btn btn-outline btn-sm" id="gm-chop-reset">${iconSvg('refresh')} <span>Reset Cuts</span></button>
                 </div>
                 <div>
                   <div style="font-size:2.6rem;">${currentChop.emoji}</div>
                   <p class="muted-sm" style="margin-top:0.3rem;">Tap between the letters to slice this big word into <strong>${currentChop.parts.length} easy syllable beats</strong>:</p>
-                  <button type="button" class="btn btn-primary btn-sm" style="border-radius:9999px;margin-top:0.6rem;" id="gm-chop-hear">${iconSvg('volume')} <span>Hear Word</span></button>
+                  <button type="button" class="btn btn-primary btn-sm" style="margin-top:0.6rem;" id="gm-chop-hear">${iconSvg('volume')} <span>Hear Word</span></button>
                 </div>
                 <div class="chop-word-row">
                   ${currentChop.word
@@ -474,7 +518,7 @@ export function createGamesController() {
                 </div>
                 ${
                   chopFeedback && !chopSolved
-                    ? `<div style="border-radius:0.85rem;border:1px solid var(--amber-200);background:var(--amber-50);padding:0.85rem;font-size:0.875rem;color:var(--amber-950);">${escapeHtml(chopFeedback)}</div>`
+                    ? `<div style="border-radius:0.85rem;border:1px solid var(--peach-400);background:var(--peach-100);padding:0.85rem;font-size:0.875rem;color:var(--ink-900);">${escapeHtml(chopFeedback)}</div>`
                     : ''
                 }
                 ${
@@ -489,7 +533,7 @@ export function createGamesController() {
                             .join('')}
                         </div>
                         <p class="muted-xs" style="color:var(--teal-800);">Tap any syllable block above to hear its beat!</p>
-                        <button type="button" class="btn btn-primary" id="gm-chop-next">Next Big Word</button>
+                        <button type="button" class="btn btn-peach" id="gm-chop-next">Next Big Word →</button>
                       </div>`
                     : ''
                 }
@@ -499,8 +543,8 @@ export function createGamesController() {
               ? `
               <div style="max-width:38rem;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:1.25rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;" class="muted-xs">
-                  <span style="font-weight:700;">Launchpad ${(rhymeIdx % RHYME_ROUNDS.length) + 1} of ${RHYME_ROUNDS.length}</span>
-                  <span class="badge badge-sky">Rhyming Fuel Match</span>
+                  <span style="font-weight:700;">Rhyme Rocket · Launchpad ${(rhymeIdx % RHYME_ROUNDS.length) + 1} of ${RHYME_ROUNDS.length}</span>
+                  <span class="badge badge-teal">Rhyming Fuel Match</span>
                 </div>
                 <div class="rocket-stage">
                   <div class="rocket-ship ${rhymeLaunched ? 'launched' : ''}">🚀</div>
@@ -508,8 +552,8 @@ export function createGamesController() {
                     <span style="font-size:1.75rem;">${currentRhyme.emoji}</span>
                     <span class="font-display" style="font-size:1.75rem;font-weight:700;color:var(--ink-900);">${escapeHtml(currentRhyme.promptWord)}</span>
                   </div>
-                  <p class="muted-xs" style="color:var(--sky-900);">Tap the fuel pod that rhymes with <strong>${escapeHtml(currentRhyme.promptWord)}</strong>!</p>
-                  <button type="button" class="btn btn-sky btn-sm" style="border-radius:9999px;" id="gm-rhyme-hear">${iconSvg('volume')} <span>Hear Target Word</span></button>
+                  <p class="muted-xs" style="color:var(--ink-700);">Tap the fuel pod that rhymes with <strong>${escapeHtml(currentRhyme.promptWord)}</strong>!</p>
+                  <button type="button" class="btn btn-sky btn-sm" id="gm-rhyme-hear">${iconSvg('volume')} <span>Hear Target Word</span></button>
                 </div>
                 <div class="grid-3">
                   ${rhymeChoices
@@ -526,7 +570,7 @@ export function createGamesController() {
                 </div>
                 ${
                   rhymePicked && !rhymeLaunched
-                    ? `<div style="border-radius:0.85rem;border:1px solid var(--amber-200);background:var(--amber-50);padding:0.85rem;font-size:0.875rem;color:var(--amber-950);">Good try! <strong>Tip:</strong> ${escapeHtml(currentRhyme.tip)}</div>`
+                    ? `<div style="border-radius:0.85rem;border:1px solid var(--peach-400);background:var(--peach-100);padding:0.85rem;font-size:0.875rem;color:var(--ink-900);">Good try! <strong>Tip:</strong> ${escapeHtml(currentRhyme.tip)}</div>`
                     : ''
                 }
                 ${
@@ -534,7 +578,7 @@ export function createGamesController() {
                     ? `<div style="border-radius:1rem;border:1px solid var(--teal-200);background:var(--teal-50);padding:1rem;display:flex;flex-direction:column;gap:0.6rem;align-items:center;">
                         <div style="font-weight:700;color:var(--teal-900);">3… 2… 1… Liftoff! +1 Star</div>
                         <p class="muted-sm" style="color:var(--teal-900);">${escapeHtml(currentRhyme.tip)}</p>
-                        <button type="button" class="btn btn-primary" id="gm-rhyme-next">Next Launch</button>
+                        <button type="button" class="btn btn-peach" id="gm-rhyme-next">Next Launch →</button>
                       </div>`
                     : ''
                 }
@@ -563,7 +607,7 @@ export function createGamesController() {
                   memoryComplete
                     ? `<div style="border-radius:1rem;border:1px solid var(--teal-200);background:var(--teal-50);padding:1rem;display:flex;flex-direction:column;gap:0.6rem;align-items:center;">
                         <div style="font-weight:700;color:var(--teal-900);">All 4 sound pairs matched! +3 Stars</div>
-                        <button type="button" class="btn btn-primary" id="gm-mem-next-set">Play Next Card Set</button>
+                        <button type="button" class="btn btn-peach" id="gm-mem-next-set">Play Next Card Set →</button>
                       </div>`
                     : ''
                 }
@@ -573,6 +617,26 @@ export function createGamesController() {
         </div>
       </div>
     `;
+
+    // Search & category filters
+    const searchEl = container.querySelector('#gm-search');
+    if (searchEl) {
+      searchEl.addEventListener('input', (e) => {
+        gameSearch = e.target.value;
+        render(container);
+        const next = container.querySelector('#gm-search');
+        if (next) {
+          next.focus();
+          next.setSelectionRange(gameSearch.length, gameSearch.length);
+        }
+      });
+    }
+    container.querySelectorAll('[data-cat]').forEach((b) =>
+      b.addEventListener('click', () => {
+        categoryFilter = b.getAttribute('data-cat');
+        render(container);
+      })
+    );
 
     // Comfort controls
     container.querySelectorAll('[data-tint]').forEach((b) =>
@@ -590,12 +654,14 @@ export function createGamesController() {
       render(container);
     });
 
-    // Game selector
-    container.querySelectorAll('[data-game]').forEach((b) =>
-      b.addEventListener('click', () => {
+    // Game selector cards
+    container.querySelectorAll('[data-pick-game]').forEach((card) =>
+      card.addEventListener('click', () => {
         stopAutoPace();
-        activeGame = b.getAttribute('data-game');
+        activeGame = card.getAttribute('data-pick-game');
         render(container);
+        const stage = container.querySelector('#gm-active-stage');
+        if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       })
     );
 

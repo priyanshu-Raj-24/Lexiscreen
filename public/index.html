@@ -85,39 +85,61 @@
             </div>
           </button>
 
-          <nav class="main-nav" aria-label="Primary Navigation">
-            <button type="button" class="nav-btn active" data-tab="overview">
-              <span class="nav-icon" data-icon="shieldCheck"></span>
-              <span>Overview</span>
-            </button>
-            <button type="button" class="nav-btn" data-tab="screen">
-              <span class="nav-icon" data-icon="clipboardCheck"></span>
-              <span>Start Screening</span>
-            </button>
-            <button type="button" class="nav-btn" data-tab="games">
-              <span class="nav-icon" data-icon="gamepad"></span>
-              <span>Practice Games</span>
-            </button>
-            <button type="button" class="nav-btn" data-tab="dashboard">
-              <span class="nav-icon" data-icon="dashboard"></span>
-              <span>Teacher Dashboard</span>
-              <span class="nav-count hidden" id="nav-flagged-count">0</span>
-            </button>
-          </nav>
+          <div class="header-right">
+            <nav class="header-pill-nav" aria-label="Primary Navigation">
+              <button type="button" class="nav-btn active" data-tab="overview">
+                <span class="nav-icon" data-icon="shieldCheck"></span>
+                <span>Overview</span>
+              </button>
+              <button type="button" class="nav-btn" data-tab="screen">
+                <span class="nav-icon" data-icon="clipboardCheck"></span>
+                <span>Screening</span>
+              </button>
+              <button type="button" class="nav-btn" data-tab="games">
+                <span class="nav-icon" data-icon="gamepad"></span>
+                <span>Games</span>
+              </button>
+              <button type="button" class="nav-btn" data-tab="dashboard">
+                <span class="nav-icon" data-icon="dashboard"></span>
+                <span>Dashboard</span>
+                <span class="nav-count hidden" id="nav-flagged-count">0</span>
+              </button>
+            </nav>
 
-          <button
-            type="button"
-            class="settings-btn"
-            id="open-settings-btn"
-            title="Configure optional Multimodal Vision / Speech API key"
-          >
-            <span class="nav-icon text-teal" data-icon="sliders"></span>
-            <span id="settings-btn-label">Local Rules Mode</span>
-          </button>
+            <button
+              type="button"
+              class="settings-btn"
+              id="open-settings-btn"
+              title="Configure optional Multimodal Vision / Speech API key"
+            >
+              <span class="nav-icon text-teal" data-icon="sliders"></span>
+              <span id="settings-btn-label">Local Rules Mode</span>
+            </button>
+          </div>
         </div>
       </header>
 
       <main class="main-content" id="app-main"></main>
+
+      <!-- Floating Dark Navy Pill Dock -->
+      <nav class="floating-dock no-print" aria-label="Quick Dock Navigation">
+        <button type="button" class="dock-btn active" data-tab="overview">
+          <span class="nav-icon" data-icon="shieldCheck"></span>
+          <span class="dock-label">Home</span>
+        </button>
+        <button type="button" class="dock-btn" data-tab="screen">
+          <span class="nav-icon" data-icon="clipboardCheck"></span>
+          <span class="dock-label">Screen</span>
+        </button>
+        <button type="button" class="dock-btn" data-tab="games">
+          <span class="nav-icon" data-icon="gamepad"></span>
+          <span class="dock-label">Games</span>
+        </button>
+        <button type="button" class="dock-btn" data-tab="dashboard">
+          <span class="nav-icon" data-icon="dashboard"></span>
+          <span class="dock-label">Dashboard</span>
+        </button>
+      </nav>
 
       <footer class="site-footer no-print">
         <div class="container">

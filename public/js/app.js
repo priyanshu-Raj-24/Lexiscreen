@@ -164,7 +164,7 @@ const dashboardCtrl = createDashboardController({
 });
 
 function updateHeader() {
-  document.querySelectorAll('.nav-btn[data-tab]').forEach((btn) => {
+  document.querySelectorAll('.nav-btn[data-tab], .dock-btn[data-tab]').forEach((btn) => {
     btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTab && !activeReport);
   });
   const flaggedCount = screenings.filter(
@@ -212,7 +212,7 @@ function renderMain() {
 
 // Navigation listeners
 document.getElementById('brand-home-btn').addEventListener('click', () => navigateTo('overview'));
-document.querySelectorAll('.nav-btn[data-tab]').forEach((btn) => {
+document.querySelectorAll('.nav-btn[data-tab], .dock-btn[data-tab]').forEach((btn) => {
   btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-tab')));
 });
 
