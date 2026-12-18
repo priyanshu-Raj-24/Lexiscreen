@@ -6,6 +6,7 @@ import { renderReportView } from './views/reportView.js';
 import { createDashboardController } from './views/dashboardView.js';
 import { createGamesController } from './views/gamesView.js';
 import { createScreeningController } from './views/screeningView.js';
+import { createToolkitController } from './views/toolkitView.js';
 
 const LOCAL_STORAGE_KEY = 'lexiscreen_scores_v1';
 
@@ -138,6 +139,7 @@ const screeningCtrl = createScreeningController({
 });
 
 const gamesCtrl = createGamesController();
+const toolkitCtrl = createToolkitController();
 
 const dashboardCtrl = createDashboardController({
   onViewReport: (rep) => {
@@ -181,6 +183,7 @@ function updateHeader() {
 
 function navigateTo(tab) {
   gamesCtrl.cleanup();
+  toolkitCtrl.cleanup();
   screeningCtrl.cleanup();
   activeReport = null;
   activeTab = tab;
@@ -195,6 +198,7 @@ function renderMain() {
       onNewScreening: () => navigateTo('screen'),
       onOpenDashboard: () => navigateTo('dashboard'),
       onOpenGames: () => navigateTo('games'),
+      onOpenToolkit: () => navigateTo('toolkit'),
     });
     return;
   }
@@ -205,6 +209,8 @@ function renderMain() {
     screeningCtrl.render(mainEl);
   } else if (activeTab === 'games') {
     gamesCtrl.render(mainEl);
+  } else if (activeTab === 'toolkit') {
+    toolkitCtrl.render(mainEl);
   } else {
     dashboardCtrl.render(mainEl, screenings);
   }

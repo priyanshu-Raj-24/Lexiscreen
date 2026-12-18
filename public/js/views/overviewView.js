@@ -86,9 +86,9 @@ export function renderOverviewView(container, { onNavigate }) {
           <span class="quick-circle-disc">🎮</span>
           <span>Games</span>
         </button>
-        <button type="button" class="quick-circle-btn" data-scroll="signals-section">
-          <span class="quick-circle-disc">🔍</span>
-          <span>Signals</span>
+        <button type="button" class="quick-circle-btn" data-go="toolkit">
+          <span class="quick-circle-disc">🌟</span>
+          <span>Kid’s Helper</span>
         </button>
         <button type="button" class="quick-circle-btn" data-go="dashboard">
           <span class="quick-circle-disc">📊</span>

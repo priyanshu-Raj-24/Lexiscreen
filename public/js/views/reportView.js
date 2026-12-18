@@ -1,7 +1,7 @@
 import { escapeHtml, iconSvg } from '../icons.js';
 import { downloadScreeningPdf } from '../mediaUtils.js';
 
-export function renderReportView(container, { report, onNewScreening, onOpenDashboard, onOpenGames }) {
+export function renderReportView(container, { report, onNewScreening, onOpenDashboard, onOpenGames, onOpenToolkit }) {
   const isHigh = report.riskLevel === 'HIGH';
   const isMod = report.riskLevel === 'MODERATE';
 
@@ -34,7 +34,8 @@ export function renderReportView(container, { report, onNewScreening, onOpenDash
           <button type="button" class="btn btn-outline btn-sm" id="rep-print">${iconSvg('printer')} <span>Print</span></button>
           <button type="button" class="btn btn-primary btn-sm" id="rep-pdf">${iconSvg('download')} <span>Download PDF Report</span></button>
           <button type="button" class="btn btn-soft-amber btn-sm" id="rep-games">${iconSvg('gamepad')} <span>Practice Games</span></button>
-          <button type="button" class="btn btn-soft-teal btn-sm" id="rep-new"><span>New Screening</span></button>
+          <button type="button" class="btn btn-soft-teal btn-sm" id="rep-toolkit">${iconSvg('sparkles')} <span>Kid’s Helper</span></button>
+          <button type="button" class="btn btn-outline btn-sm" id="rep-new"><span>New Screening</span></button>
         </div>
       </div>
 
@@ -157,5 +158,6 @@ export function renderReportView(container, { report, onNewScreening, onOpenDash
   container.querySelector('#rep-print').addEventListener('click', () => window.print());
   container.querySelector('#rep-pdf').addEventListener('click', () => downloadScreeningPdf(report));
   container.querySelector('#rep-games').addEventListener('click', onOpenGames);
+  container.querySelector('#rep-toolkit').addEventListener('click', onOpenToolkit);
   container.querySelector('#rep-new').addEventListener('click', onNewScreening);
 }
