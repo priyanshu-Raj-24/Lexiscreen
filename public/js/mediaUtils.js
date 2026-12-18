@@ -1,3 +1,4 @@
+// Draw synthetic notebook handwriting for quick testing
 export function renderSampleHandwritingImage(lines, jitter, tiltDeg) {
   const canvas = document.createElement('canvas');
   canvas.width = 960;
@@ -5,6 +6,7 @@ export function renderSampleHandwritingImage(lines, jitter, tiltDeg) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
+  // Warm paper base and soft camera shadow
   ctx.fillStyle = '#FCFBF7';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -66,6 +68,7 @@ export function renderSampleHandwritingImage(lines, jitter, tiltDeg) {
   return canvas.toDataURL('image/png');
 }
 
+// Clean photo on canvas and measure spacing
 export async function preprocessHandwritingImage(sourceDataUrl, options = {}) {
   const rotationDeg = options.rotationDeg ?? 0;
   const contrast = options.contrast ?? 1.35;
@@ -102,6 +105,7 @@ export async function preprocessHandwritingImage(sourceDataUrl, options = {}) {
   const colInkCounts = new Array(width).fill(0);
   const rowInkCounts = new Array(height).fill(0);
 
+  // Convert to grayscale and boost ink contrast
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const idx = (y * width + x) * 4;
@@ -121,6 +125,7 @@ export async function preprocessHandwritingImage(sourceDataUrl, options = {}) {
 
   ctx.putImageData(imageData, 0, 0);
 
+  // Measure gap variance between letter columns
   const gaps = [];
   let currentGap = 0;
   let seenInk = false;
@@ -142,8 +147,10 @@ export async function preprocessHandwritingImage(sourceDataUrl, options = {}) {
     spacingIrregularity = Math.min(95, Math.max(12, Math.round(cv * 75)));
   }
 
+  // Measure line height spread across text rows
   const lineHeights = [];
   let activeBand = 0;
+  // Convert to grayscale and boost ink contrast
   for (let y = 0; y < height; y++) {
     if (rowInkCounts[y] > width * 0.015) {
       activeBand++;
@@ -173,6 +180,7 @@ export async function preprocessHandwritingImage(sourceDataUrl, options = {}) {
   };
 }
 
+// Decode audio clip for noise floor and pauses
 export async function analyzeAudioBlob(blob) {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   const ctx = new AudioCtx();
@@ -183,6 +191,7 @@ export async function analyzeAudioBlob(blob) {
     const sampleRate = audioBuffer.sampleRate;
     const durationSec = Math.max(1, Math.round(audioBuffer.duration));
 
+    // Split audio into 100ms RMS energy frames
     const frameSize = Math.max(1, Math.floor(sampleRate * 0.1));
     const frameRms = [];
     for (let i = 0; i < channelData.length; i += frameSize) {
@@ -192,10 +201,12 @@ export async function analyzeAudioBlob(blob) {
       frameRms.push(Math.sqrt(sumSq / Math.max(1, end - i)));
     }
 
+    // Estimate ambient noise from quietest frames
     const sorted = [...frameRms].sort((a, b) => a - b);
     const floorRms = sorted[Math.floor(sorted.length * 0.15)] || 0.005;
     const noiseFloorDb = Math.round(20 * Math.log10(Math.max(floorRms, 0.0001)));
 
+    // Count silent gaps of 1.2s or more
     const speechThreshold = Math.max(0.018, floorRms * 2.5);
     let silentFrames = 0;
     let longPauseCount = 0;
@@ -235,8 +246,10 @@ export async function analyzeAudioBlob(blob) {
   }
 }
 
+// Build and download plain-language PDF report
 export function downloadScreeningPdf(report) {
   const JsPdfCtor = window.jspdf && window.jspdf.jsPDF;
+  // Fall back to print dialog if jspdf missing
   if (!JsPdfCtor) {
     window.print();
     return;

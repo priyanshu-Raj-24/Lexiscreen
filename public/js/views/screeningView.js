@@ -59,6 +59,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
     return READING_PASSAGES.find((p) => p.id === passageId) || READING_PASSAGES[0];
   }
 
+  // Stop active mic streams and timers on exit
   function cleanupStreams() {
     if (timerId) {
       clearInterval(timerId);
@@ -82,6 +83,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
     }
   }
 
+  // Re-run canvas cleanup after tilt or contrast change
   async function refreshPreprocessedImage(container) {
     if (!rawImageUrl) return;
     try {
@@ -96,6 +98,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
     }
   }
 
+  // Fill form with realistic sample handwriting and audio
   function loadDemoPreset(preset, container) {
     const passage = READING_PASSAGES.find((p) => p.id === preset.passageId) || READING_PASSAGES[0];
     consentData = true;
@@ -625,6 +628,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
             spokenWords = [];
             manualTranscript = '';
 
+            // Capture live mic levels for waveform display
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             const ctx = new AudioCtx();
             const src = ctx.createMediaStreamSource(audioStream);
@@ -653,6 +657,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
               }
             }, 150);
 
+            // Record spoken words with timestamps via Speech API
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (SpeechRec) {
               recognition = new SpeechRec();
@@ -705,6 +710,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
 
             mediaRecorder.start();
             isRecording = true;
+            // Auto-stop recording at the 30-second limit
             timerId = setInterval(() => {
               recordSeconds += 1;
               if (recordSeconds >= 30 && mediaRecorder && mediaRecorder.state !== 'inactive') {
@@ -821,9 +827,11 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
           const json = await response.json();
           report = json.report;
         } catch {
+          // Run local scoring fallback if backend is offline
           report = runRuleBasedScoring(payload, payload.analysisMode);
         }
 
+        // Wipe raw photo and audio from browser memory
         statusMessage = 'Deleting raw handwriting photo & audio recording from memory...';
         rawImageUrl = '';
         cleanedImageUrl = '';

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runRuleBasedScoring } from './scoringEngine.js';
 
+// Keep scores locally; temp uploads get deleted immediately
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'screenings.json');
@@ -14,11 +15,13 @@ const TEMP_UPLOAD_DIR = path.join(os.tmpdir(), 'lexiscreen-temp-uploads');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(TEMP_UPLOAD_DIR, { recursive: true });
 
+// Limit uploads to 15 MB per file
 const upload = multer({
   dest: TEMP_UPLOAD_DIR,
   limits: { fileSize: 15 * 1024 * 1024 },
 });
 
+// Starter rows for first-time dashboard preview
 const SEED_SCREENINGS = [
   {
     id: 'scr_seed_rohan',
@@ -396,6 +399,7 @@ const SEED_SCREENINGS = [
 
 function readStore() {
   try {
+    // Seed initial file on first launch
     if (!fs.existsSync(DB_FILE)) {
       fs.writeFileSync(DB_FILE, JSON.stringify(SEED_SCREENINGS, null, 2), 'utf-8');
       return SEED_SCREENINGS;
@@ -436,6 +440,7 @@ app.post(
     { name: 'readingAudio', maxCount: 1 },
   ]),
   async (req, res) => {
+    // Track temp upload paths so we always delete them
     const tempFiles = [];
     if (req.files && typeof req.files === 'object') {
       for (const arr of Object.values(req.files)) {
@@ -445,12 +450,13 @@ app.post(
       }
     }
 
+    // Delete raw temp files right away
     const cleanupTempFiles = () => {
       for (const filePath of tempFiles) {
         try {
           if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
         } catch {
-          // ignore cleanup failure
+          // Ignore cleanup errors
         }
       }
     };
@@ -461,6 +467,7 @@ app.post(
           ? JSON.parse(req.body.payload)
           : req.body;
 
+      // Require parent or teacher consent first
       if (!payload || !payload.consentGiven) {
         cleanupTempFiles();
         return res
@@ -470,6 +477,7 @@ app.post(
 
       const report = runRuleBasedScoring(payload, payload.analysisMode || 'local-rules');
 
+      // Store scores only, capped at 100 entries
       if (payload.saveToDashboard !== false) {
         const current = readStore();
         const updated = [report, ...current].slice(0, 100);
@@ -496,7 +504,7 @@ app.delete('/api/screenings/:id', (req, res) => {
   res.json({ deleted: next.length !== current.length, id });
 });
 
-// Serve vanilla HTML/CSS/JS frontend from public/ and local jspdf vendor bundle
+// Serve static frontend and local jspdf bundle
 const publicDir = path.join(__dirname, '..', 'public');
 const jspdfUmd = path.join(__dirname, '..', 'node_modules', 'jspdf', 'dist', 'jspdf.umd.min.js');
 

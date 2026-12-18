@@ -87,6 +87,7 @@ const GAME_CATALOG = [
   },
 ];
 
+// Speak word or hint aloud using browser voice
 function speakText(text, enabled, rate = 0.88) {
   if (!enabled || !('speechSynthesis' in window)) return;
   try {
@@ -100,6 +101,7 @@ function speakText(text, enabled, rate = 0.88) {
   }
 }
 
+// Deterministic shuffle keeps card layout steady per round
 function deterministicShuffle(items, seedStr) {
   const arr = [...items];
   let seed = 0;
@@ -204,6 +206,7 @@ export function createGamesController() {
     activeWordIdx = null;
   }
 
+  // Map syllable parts into character split positions
   function getChopTargetIndices(parts) {
     const indices = [];
     let pos = 0;
@@ -919,6 +922,7 @@ export function createGamesController() {
               }
               render(container);
             } else {
+              // Lock clicks briefly while mismatched cards flip back
               memoryLocked = true;
               memoryTimer = setTimeout(() => {
                 memoryTimer = null;

@@ -1,4 +1,4 @@
-// Documented Rule-Based Scoring Engine (server-side mirror of src/engine/scoringEngine.ts)
+// Rule-based dyslexia screening scoring engine
 
 const REVERSAL_WORD_PAIRS = [
   ['was', 'saw'],
@@ -49,6 +49,7 @@ const PHONETIC_SPELLINGS = {
   animul: 'animal',
 };
 
+// Clean punctuation before comparing words
 function normalizeTokens(text = '') {
   return String(text)
     .toLowerCase()
@@ -57,6 +58,7 @@ function normalizeTokens(text = '') {
     .filter(Boolean);
 }
 
+// Edit distance spots close phonetic spellings
 function levenshtein(a, b) {
   const m = a.length;
   const n = b.length;
@@ -72,6 +74,7 @@ function levenshtein(a, b) {
   return dp[m][n];
 }
 
+// Mirror letters and Hindi sound-alike pairs
 function isConfusableLetterPair(c1, c2) {
   const pairs = [
     ['b', 'd'],
@@ -94,12 +97,14 @@ function detectReversals(expectedText, observedText, ageYears) {
   const usedExpected = new Set();
 
   for (const obs of observed) {
+    // Check known word reversals like was/saw
     const knownPair = REVERSAL_WORD_PAIRS.find(([a, b]) => obs === b && expected.includes(a));
     if (knownPair) {
       examples.push(`"${obs}" written instead of "${knownPair[0]}"`);
       continue;
     }
     for (let i = 0; i < expected.length; i++) {
+      // Skip already matched expected words
       if (usedExpected.has(i)) continue;
       const exp = expected[i];
       if (obs === exp) {
@@ -131,6 +136,7 @@ function detectReversals(expectedText, observedText, ageYears) {
     }
   }
 
+  // Scale reversals down for kids six and under
   const ageMultiplier = ageYears <= 6 ? 0.5 : 1.0;
   const rawScore = Math.min(maxWeight, examples.length * 9);
   const adjustedScore = Math.round(rawScore * ageMultiplier);
@@ -166,6 +172,7 @@ function detectPhoneticSpelling(expectedText, observedText) {
       if (exp.length < 3) continue;
       const dist = levenshtein(obs, exp);
       if (dist >= 1 && dist <= 2 && dist < bestDist) {
+        // Avoid double-counting pure letter reversals
         const isPureReversal =
           obs.length === exp.length &&
           obs.split('').every((ch, idx) => ch === exp[idx] || isConfusableLetterPair(ch, exp[idx]));
@@ -187,6 +194,7 @@ function detectPhoneticSpelling(expectedText, observedText) {
 
 function evaluateSpacingAndSize(spacingIrregularity = 20, letterSizeVariance = 20) {
   const maxWeight = 15;
+  // Blend spacing and letter-size variance scores
   const combined = Math.round(spacingIrregularity * 0.55 + letterSizeVariance * 0.45);
   const examples = [];
   if (spacingIrregularity >= 45) {
@@ -220,6 +228,7 @@ function evaluateAudioSignals(input) {
 
   const pauseExamples = [];
   let detectedLongPauses = 0;
+  // Flag gaps of 1.2s or longer between words
   for (let i = 1; i < spoken.length; i++) {
     const gap = +(spoken[i].startSec - spoken[i - 1].endSec).toFixed(1);
     if (gap >= 1.2 || spoken[i].status === 'hesitation') {
@@ -241,6 +250,7 @@ function evaluateAudioSignals(input) {
   const hesitationsFlagged = effectivePauseCount >= 2;
 
   const repeatedWords = [];
+  // Flag gaps of 1.2s or longer between words
   for (let i = 1; i < spoken.length; i++) {
     if ((spoken[i].clean && spoken[i].clean === spoken[i - 1].clean) || spoken[i].status === 'repeated') {
       repeatedWords.push(spoken[i].word);
@@ -273,6 +283,7 @@ function evaluateAudioSignals(input) {
   );
   const repSkipFlagged = repeatedWords.length >= 1 || skippedWords.length >= 2;
 
+  // Compare words per minute to grade norm
   const minutes = Math.max(audio.durationSec || 25, 5) / 60;
   const wpm = Math.round(spoken.length / minutes);
   const selfCorrections = spoken.filter(
@@ -447,6 +458,7 @@ export function runRuleBasedScoring(input, mode = 'local-rules') {
     },
   ];
 
+  // Normalize raw sum out of 100
   const rawTotal = signals.reduce((acc, s) => acc + s.score, 0);
   const maxPossible = signals.reduce((acc, s) => acc + s.maxWeight, 0);
   const totalScore = Math.min(100, Math.round((rawTotal / maxPossible) * 100));
@@ -456,6 +468,7 @@ export function runRuleBasedScoring(input, mode = 'local-rules') {
   const handwritingFlagCount = flaggedSignals.filter((s) => s.source === 'Handwriting').length;
   const audioFlagCount = flaggedSignals.filter((s) => s.source === 'Audio').length;
 
+  // Never raise risk from one signal alone
   let riskLevel = 'LOW';
   let multiSignalRuleApplied = false;
 

@@ -102,6 +102,7 @@ export function createToolkitController() {
     }
   };
 
+  // Award one star whenever child logs a win
   const awardStar = () => {
     try {
       const raw = localStorage.getItem(PROGRESS_KEY);
@@ -115,6 +116,7 @@ export function createToolkitController() {
     }
   };
 
+  // Clear reading and breathing timers when leaving view
   function cleanup() {
     if (readerTimer) {
       clearInterval(readerTimer);

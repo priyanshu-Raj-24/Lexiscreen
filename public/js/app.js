@@ -10,6 +10,7 @@ import { createToolkitController } from './views/toolkitView.js';
 
 const LOCAL_STORAGE_KEY = 'lexiscreen_scores_v1';
 
+// Generate initial local scores when API is offline
 function buildInitialLocalSeed() {
   return DEMO_PRESETS.map((preset) => {
     const passage = READING_PASSAGES.find((p) => p.id === preset.passageId) || READING_PASSAGES[0];
@@ -181,6 +182,7 @@ function updateHeader() {
   settingsBtnLabel.textContent = geminiApiKey ? 'AI Keys Connected' : 'Local Rules Mode';
 }
 
+// Stop active timers before switching views
 function navigateTo(tab) {
   gamesCtrl.cleanup();
   toolkitCtrl.cleanup();
@@ -242,7 +244,7 @@ document.getElementById('save-settings-btn').addEventListener('click', () => {
   updateHeader();
 });
 
-// Initial hydration from Express API (with local fallback)
+// Load saved scores from backend, else local cache
 renderMain();
 fetch('/api/screenings')
   .then((res) => (res.ok ? res.json() : Promise.reject(new Error('offline'))))

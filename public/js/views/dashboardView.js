@@ -1,12 +1,14 @@
 import { escapeHtml, iconSvg } from '../icons.js';
 import { downloadScreeningPdf } from '../mediaUtils.js';
 
+// Filter records by risk level, class, and search
 export function createDashboardController({ onViewReport, onDeleteReport, onStartNew }) {
   let riskFilter = 'ALL';
   let classFilter = 'ALL';
   let searchQuery = '';
 
   function render(container, screenings) {
+    // Collect unique class names for dropdown filter
     const classes = ['ALL', ...Array.from(new Set(screenings.map((s) => s.classSection))).sort()];
     const filtered = screenings.filter((item) => {
       if (riskFilter !== 'ALL' && item.riskLevel !== riskFilter) return false;
@@ -151,6 +153,7 @@ export function createDashboardController({ onViewReport, onDeleteReport, onStar
     `;
 
     container.querySelector('#dash-new-screen').addEventListener('click', onStartNew);
+    // Export filtered student scores as CSV download
     container.querySelector('#dash-export-csv').addEventListener('click', () => {
       const headers = ['StudentCode', 'Name', 'Age', 'Grade', 'ClassSection', 'Language', 'RiskIndicator', 'CompositeScore', 'FlaggedSignals', 'ReadingWPM', 'ScreenedAt'];
       const rows = filtered.map((s) => [

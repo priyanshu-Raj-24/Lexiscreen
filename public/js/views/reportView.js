@@ -1,10 +1,12 @@
 import { escapeHtml, iconSvg } from '../icons.js';
 import { downloadScreeningPdf } from '../mediaUtils.js';
 
+// Render screening summary report with PDF and print options
 export function renderReportView(container, { report, onNewScreening, onOpenDashboard, onOpenGames, onOpenToolkit }) {
   const isHigh = report.riskLevel === 'HIGH';
   const isMod = report.riskLevel === 'MODERATE';
 
+  // Pick calm banner colors based on risk level
   const bannerStyle = isHigh
     ? 'background:rgba(255,241,242,0.9);border-color:var(--rose-200);'
     : isMod

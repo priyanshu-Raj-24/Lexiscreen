@@ -1,3 +1,4 @@
+// Graded English and Hindi passages for reading checks
 export const READING_PASSAGES = [
   {
     id: 'en-early',

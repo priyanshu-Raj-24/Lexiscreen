@@ -33,6 +33,7 @@ const SIGNALS_TABLE = [
   },
 ];
 
+// Read practice stars from browser storage for level banner
 function getPracticeStats() {
   try {
     const raw = localStorage.getItem('lexiscreen_game_progress_v1');
@@ -54,7 +55,7 @@ export function renderOverviewView(container, { onNavigate }) {
 
   container.innerHTML = `
     <div class="page-section">
-      <!-- Signature Violet Level & Progress Banner (Mockup Middle Screen) -->
+      <!-- Violet Level Banner -->
       <section class="level-banner">
         <div style="flex:1;min-width:16rem;">
           <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
@@ -162,7 +163,7 @@ export function renderOverviewView(container, { onNavigate }) {
         </div>
       </section>
 
-      <!-- Illustrated Action Cards (Mockup Lessons/Games Style with ↗ Buttons) -->
+      <!-- Action Cards -->
       <section class="grid-3">
         <button type="button" class="feature-card-mock" data-go="screen">
           <div style="display:flex;justify-content:space-between;align-items:center;">
