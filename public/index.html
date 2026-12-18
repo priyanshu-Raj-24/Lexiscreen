@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LexiScreen — Early Dyslexia Screening Aid</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header no-print">
+        <div class="container header-inner">
+          <button type="button" class="brand-btn" id="brand-home-btn">
+            <div class="brand-mark" id="brand-icon-slot"></div>
+            <div>
+              <div class="brand-title-row">
+                <span class="brand-title">LexiScreen</span>
+                <span class="brand-badge">Screening Aid · Not a Diagnosis</span>
+              </div>
+              <p class="brand-subtitle">
+                Early dyslexia indicators from handwriting &amp; reading voice
+              </p>
+            </div>
+          </button>
+
+          <nav class="main-nav" aria-label="Primary Navigation">
+            <button type="button" class="nav-btn active" data-tab="overview">
+              <span class="nav-icon" data-icon="shieldCheck"></span>
+              <span>Overview</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="screen">
+              <span class="nav-icon" data-icon="clipboardCheck"></span>
+              <span>Start Screening</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="games">
+              <span class="nav-icon" data-icon="gamepad"></span>
+              <span>Practice Games</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="dashboard">
+              <span class="nav-icon" data-icon="dashboard"></span>
+              <span>Teacher Dashboard</span>
+              <span class="nav-count hidden" id="nav-flagged-count">0</span>
+            </button>
+          </nav>
+
+          <button
+            type="button"
+            class="settings-btn"
+            id="open-settings-btn"
+            title="Configure optional Multimodal Vision / Speech API key"
+          >
+            <span class="nav-icon text-teal" data-icon="sliders"></span>
+            <span id="settings-btn-label">Local Rules Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content" id="app-main"></main>
+
+      <footer class="site-footer no-print">
+        <div class="container">
+          <strong>LexiScreen</strong> — Early dyslexia screening aid (not a diagnosis). Raw
+          handwriting photos and audio clips are deleted immediately after analysis.
+        </div>
+      </footer>
+    </div>
+
+    <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <div class="icon-box icon-box-teal" id="modal-key-icon"></div>
+            <div>
+              <h3>Optional Multimodal AI Integration</h3>
+              <p class="muted-xs">Local rules work out of the box with no API key required.</p>
+            </div>
+          </div>
+          <button type="button" class="icon-close-btn" id="close-settings-btn" aria-label="Close">
+            ✕
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p class="muted-sm">
+            Optionally add a Google Gemini API key to enable live Vision LLM handwriting
+            transcription from uploaded notebook photos. Your key stays only in your browser
+            session.
+          </p>
+          <div class="field-group">
+            <label for="gemini-key-input">Gemini API Key (Optional)</label>
+            <input
+              id="gemini-key-input"
+              type="password"
+              placeholder="AIza..."
+              class="input font-mono"
+            />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="clear-settings-btn">
+            Use Local Mode Only
+          </button>
+          <button type="button" class="btn btn-primary" id="save-settings-btn">
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/vendor/jspdf.umd.min.js"></script>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
