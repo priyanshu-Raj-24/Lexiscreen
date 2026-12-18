@@ -13,8 +13,41 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body class="intro-locked">
-    <!-- Interactive Front Cover Splash -->
-    <section class="intro-splash no-print" id="intro-splash" aria-label="Welcome to LexiScreen">
+    <!-- Starting Screen 1: Kids Safe Welcome -->
+    <section class="kids-splash no-print" id="kids-splash" aria-label="Welcome to LexiScreen">
+      <div class="kids-splash-card">
+        <div class="kids-splash-top">
+          <div class="kids-safe-pill">
+            <span class="kids-safe-icon" id="kids-safe-icon"></span>
+            <span>100% Kids Safe</span>
+          </div>
+          <h1 class="kids-headline">
+            Overcome <span class="kids-headline-accent">Dyslexia</span> by<br />
+            Playing Games
+          </h1>
+        </div>
+
+        <div class="kids-art-wrap">
+          <img
+            src="/assets/kids-hero.jpg"
+            alt="Cheerful child jumping on Aa, Bb, and Cc pillars"
+            class="kids-art-img"
+          />
+        </div>
+
+        <div class="kids-splash-actions">
+          <button type="button" class="kids-btn-fresh" id="kids-fresh-btn">
+            Let’s Get a Fresh Start
+          </button>
+          <button type="button" class="kids-btn-resume" id="kids-resume-btn">
+            Resume Journey
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Starting Screen 2: Interactive Cursor-Reveal Front Cover -->
+    <section class="intro-splash no-print" id="intro-splash" aria-label="Interactive Dyslexia Reveal">
       <div class="intro-stage" id="intro-stage">
         <div class="intro-base-layer" aria-hidden="true"></div>
         <div class="intro-reveal-layer" id="intro-reveal-layer" aria-hidden="true"></div>

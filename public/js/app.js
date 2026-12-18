@@ -54,9 +54,36 @@ const settingsBtnLabel = document.getElementById('settings-btn-label');
 const settingsModal = document.getElementById('settings-modal');
 const geminiInput = document.getElementById('gemini-key-input');
 
+// Starting Screen 1: Kids Safe Welcome
+const kidsSplash = document.getElementById('kids-splash');
+const kidsSafeIcon = document.getElementById('kids-safe-icon');
+const kidsFreshBtn = document.getElementById('kids-fresh-btn');
+const kidsResumeBtn = document.getElementById('kids-resume-btn');
+
+if (kidsSafeIcon) {
+  kidsSafeIcon.innerHTML = iconSvg('shieldCheck', 'icon-sm');
+}
+
 // Front Entrance Splash (cursor-reveal + Start button)
 const introSplash = document.getElementById('intro-splash');
 const introStartBtn = document.getElementById('intro-start-btn');
+
+if (kidsSplash && kidsFreshBtn && kidsResumeBtn) {
+  kidsFreshBtn.addEventListener('click', () => {
+    kidsSplash.classList.add('dismissed');
+    // Proceed to cursor-reveal DYSLEXIA entrance screen
+    if (!introSplash) {
+      document.body.classList.remove('intro-locked');
+    }
+  });
+
+  kidsResumeBtn.addEventListener('click', () => {
+    kidsSplash.classList.add('dismissed');
+    if (introSplash) introSplash.classList.add('dismissed');
+    document.body.classList.remove('intro-locked');
+    navigateTo('games');
+  });
+}
 
 if (introSplash && introStartBtn) {
   const updateSpotlight = (clientX, clientY) => {
