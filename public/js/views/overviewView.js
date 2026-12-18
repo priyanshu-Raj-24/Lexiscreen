@@ -55,15 +55,15 @@ export function renderOverviewView(container, { onNavigate }) {
 
   container.innerHTML = `
     <div class="page-section">
-      <!-- Violet Level Banner -->
+      <!-- Level Progress Strip -->
       <section class="level-banner">
         <div style="flex:1;min-width:16rem;">
           <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
             <span style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;">Level ${stats.level}</span>
-            <span style="border-radius:9999px;background:rgba(255,255,255,0.2);padding:0.15rem 0.65rem;font-size:0.72rem;font-weight:600;">${stats.stars} ★ Earned</span>
-            <span style="border-radius:9999px;background:rgba(255,255,255,0.16);padding:0.15rem 0.65rem;font-size:0.72rem;font-weight:600;">Screening Aid · Not a Diagnosis</span>
+            <span class="badge badge-teal">${stats.stars} ★ Earned</span>
+            <span class="badge badge-stone">Screening Aid · Not a Diagnosis</span>
           </div>
-          <p style="margin-top:0.35rem;font-size:0.875rem;color:rgba(255,255,255,0.92);">
+          <p class="muted-sm" style="margin-top:0.35rem;">
             This is your first step to noticing reading patterns &amp; building confidence!
           </p>
           <div class="level-progress-wrap">
@@ -128,30 +128,30 @@ export function renderOverviewView(container, { onNavigate }) {
             </div>
           </div>
 
-          <div class="pipeline-box" style="background:rgba(255,255,255,0.85);">
+          <div class="pipeline-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-              <span class="muted-xs" style="font-weight:700;text-transform:uppercase;">Parallel Screening Flow</span>
+              <span class="muted-xs font-mono" style="font-weight:700;text-transform:uppercase;">01 // PARALLEL SCREENING FLOW</span>
               <span class="badge badge-teal font-mono">Multi-signal rule</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:0.7rem;">
               <div class="grid-2" style="gap:0.65rem;">
                 <div class="mini-card">
-                  <div style="display:flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:700;color:var(--violet-700);margin-bottom:0.3rem;">
+                  <div style="display:flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:700;color:#111111;margin-bottom:0.3rem;">
                     ${iconSvg('camera')} <span>Handwriting</span>
                   </div>
                   <p class="muted-xs">Canvas cleanup → reversals, phonetic spelling &amp; spacing.</p>
                 </div>
                 <div class="mini-card">
-                  <div style="display:flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:700;color:var(--violet-700);margin-bottom:0.3rem;">
+                  <div style="display:flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:700;color:#111111;margin-bottom:0.3rem;">
                     ${iconSvg('mic')} <span>30s Voice</span>
                   </div>
                   <p class="muted-xs">Pause &amp; pace check → hesitations, skips &amp; repetitions.</p>
                 </div>
               </div>
               <div style="text-align:center;">
-                <span class="badge badge-amber">Rule-Based Scoring Layer</span>
+                <span class="badge badge-rose">Dual-AI + Rule Scoring Layer</span>
               </div>
-              <div style="border-radius:1rem;border:1px solid var(--border-strong);background:var(--violet-50);padding:0.8rem;">
+              <div style="border-radius:0.75rem;background:var(--lime-100);padding:0.8rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;font-weight:700;color:var(--ink-900);">
                   <span>Plain-Language Report + PDF</span>
                   <span class="badge badge-stone font-mono" style="font-size:0.65rem;">LOW / MOD / HIGH</span>
@@ -242,8 +242,8 @@ export function renderOverviewView(container, { onNavigate }) {
 
       <!-- Safeguards & Open Limitations -->
       <section class="grid-2" id="safeguards-section">
-        <div class="card" style="background:linear-gradient(155deg,#ffffff,#f4f1fe);">
-          <h2 class="section-h2" style="color:var(--violet-700);margin-bottom:0.65rem;">Privacy &amp; Ethics Safeguards</h2>
+        <div class="card" style="background:var(--lime-100);">
+          <h2 class="section-h2" style="color:#111111;margin-bottom:0.65rem;">Privacy &amp; Ethics Safeguards</h2>
           <ul class="muted-sm" style="padding-left:1.1rem;margin:0;display:flex;flex-direction:column;gap:0.45rem;">
             <li>Mandatory consent screen before any photo or voice recording.</li>
             <li>Raw handwriting photos and audio clips are deleted right after analysis.</li>
@@ -251,8 +251,8 @@ export function renderOverviewView(container, { onNavigate }) {
             <li>Never uses stigmatizing labels—uses “possible indicators” and suggests considering a specialist assessment.</li>
           </ul>
         </div>
-        <div class="card" style="background:linear-gradient(155deg,#ffffff,#fef6ec);">
-          <h2 class="section-h2" style="color:var(--amber-900);margin-bottom:0.65rem;">Open Limitations &amp; Roadmap</h2>
+        <div class="card" style="background:var(--coral-100);">
+          <h2 class="section-h2" style="color:#111111;margin-bottom:0.65rem;">Open Limitations &amp; Roadmap</h2>
           <ul class="muted-sm" style="padding-left:1.1rem;margin:0;display:flex;flex-direction:column;gap:0.45rem;">
             <li>Dyslexia has no single handwriting or voice signature—LexiScreen flags patterns, it cannot confirm anything.</li>
             <li>False positives may worry families and false negatives may falsely reassure them.</li>

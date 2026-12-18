@@ -32,24 +32,20 @@ export function renderReportView(
   const rule = comparison.ruleEngine;
   const gem = comparison.geminiAi;
 
-  // Pick calm banner colors based on risk level
+  // Pick Swiss card colors based on risk level
   const bannerStyle = isHigh
-    ? 'background:rgba(255,241,242,0.9);border-color:var(--rose-200);'
+    ? 'background:var(--coral-100);'
     : isMod
-    ? 'background:rgba(255,251,235,0.9);border-color:var(--amber-200);'
-    : 'background:rgba(240,253,250,0.85);border-color:var(--teal-200);';
+    ? 'background:var(--amber-100);'
+    : 'background:var(--lime-100);';
 
   const badgeBg = isHigh
-    ? 'background:var(--rose-700);color:#fff;'
+    ? 'background:var(--coral-600);color:#ffffff;'
     : isMod
-    ? 'background:var(--amber-700);color:#fff;'
-    : 'background:var(--teal-700);color:#fff;';
+    ? 'background:#111111;color:var(--lime-400);'
+    : 'background:#111111;color:#ffffff;';
 
-  const titleColor = isHigh
-    ? 'color:var(--rose-950);'
-    : isMod
-    ? 'color:var(--amber-950);'
-    : 'color:var(--teal-900);';
+  const titleColor = 'color:#111111;';
 
   container.innerHTML = `
     <div class="container-narrow" style="display:flex;flex-direction:column;gap:1.25rem;">
@@ -105,8 +101,8 @@ export function renderReportView(
         </div>
       </section>
 
-      <!-- Dual-Scorer Comparison: Current Rule Engine vs In-Built Self-Training AI -->
-      <section class="card" style="background:linear-gradient(155deg,#ffffff 0%,#f2effe 100%);">
+      <!-- Dual-Model Comparison Card -->
+      <section class="card">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">
           <div>
             <span class="pill-teal">${iconSvg('sparkles')} <span>Dual-Model Comparison</span></span>
@@ -138,7 +134,7 @@ export function renderReportView(
           </div>
 
           <!-- Model B: In-Built Self-Training AI -->
-          <div class="mini-card" style="border-color:var(--violet-500);background:rgba(246,244,254,0.75);">
+          <div class="mini-card" style="background:var(--lime-100);">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span class="badge badge-amber">In-Built Self-Training AI</span>
               <span class="badge badge-stone font-mono">${escapeHtml(ai.riskLevel)}</span>

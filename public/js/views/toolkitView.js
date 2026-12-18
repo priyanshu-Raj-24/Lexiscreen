@@ -143,7 +143,7 @@ export function createToolkitController() {
     container.innerHTML = `
       <div class="container-medium" style="display:flex;flex-direction:column;gap:1.35rem;">
         <!-- Header -->
-        <div class="card" style="background:linear-gradient(155deg,#ffffff 0%,#ede8fc 100%);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+        <div class="card" style="background:transparent;border-top:none;padding:0.25rem 0 0.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
           <div>
             <span class="pill-teal">${iconSvg('sparkles')} <span>Daily Child Support Toolkit</span></span>
             <h1 class="font-display" style="margin-top:0.45rem;font-size:1.65rem;font-weight:700;">
@@ -220,7 +220,7 @@ export function createToolkitController() {
 
         <!-- 3. Calm Breathing Corner & 4. Daily Wins Celebration -->
         <div class="grid-2">
-          <section class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:0.9rem;background:linear-gradient(160deg,#ffffff,#eef7ff);">
+          <section class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:0.9rem;background:var(--bg-canvas);">
             <h2 class="section-h2">3. Calm Focus Brain-Break</h2>
             <p class="muted-xs">Feeling stuck or tired? Take 3 slow breaths with the calm bubble before reading.</p>
             <div class="breathing-orb ${breathActive ? `phase-${breathPhase.toLowerCase().replace(/\s+/g, '-')}` : ''}">

@@ -47,27 +47,27 @@ export function createDashboardController({ onViewReport, onDeleteReport, onStar
           </div>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;border-radius:0.75rem;border:1px solid var(--teal-200);background:rgba(240,253,250,0.55);padding:0.65rem 1rem;font-size:0.75rem;color:var(--teal-900);">
-          <span style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">${iconSvg('lock')} Scores-only database: zero raw handwriting photos or voice recordings are stored here.</span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;border-radius:0.85rem;background:var(--lime-100);padding:0.75rem 1rem;font-size:0.75rem;color:#111111;">
+          <span style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:700;">${iconSvg('lock')} Scores-only database: zero raw handwriting photos or voice recordings are stored here.</span>
           <span class="font-mono">Raw media stored: 0 bytes</span>
         </div>
 
         <div class="grid-4">
           <div class="card" style="padding:1rem;">
-            <span class="muted-xs" style="font-weight:600;">Total Screened</span>
+            <span class="muted-xs font-mono" style="font-weight:700;">TOTAL SCREENED</span>
             <div class="font-mono" style="font-size:1.65rem;font-weight:700;margin-top:0.2rem;">${counts.total}</div>
           </div>
-          <div class="card" style="padding:1rem;border-color:var(--rose-200);background:rgba(255,241,242,0.55);">
-            <span class="muted-xs" style="font-weight:600;color:var(--rose-800);">Elevated (High)</span>
-            <div class="font-mono" style="font-size:1.65rem;font-weight:700;color:var(--rose-900);margin-top:0.2rem;">${counts.high}</div>
+          <div class="card" style="padding:1rem;background:var(--coral-100);">
+            <span class="muted-xs font-mono" style="font-weight:700;color:#111111;">ELEVATED (HIGH)</span>
+            <div class="font-mono" style="font-size:1.65rem;font-weight:700;color:#111111;margin-top:0.2rem;">${counts.high}</div>
           </div>
-          <div class="card" style="padding:1rem;border-color:var(--amber-200);background:rgba(255,251,235,0.6);">
-            <span class="muted-xs" style="font-weight:600;color:var(--amber-800);">Moderate Indicators</span>
-            <div class="font-mono" style="font-size:1.65rem;font-weight:700;color:var(--amber-900);margin-top:0.2rem;">${counts.moderate}</div>
+          <div class="card" style="padding:1rem;background:var(--amber-100);">
+            <span class="muted-xs font-mono" style="font-weight:700;color:#111111;">MODERATE</span>
+            <div class="font-mono" style="font-size:1.65rem;font-weight:700;color:#111111;margin-top:0.2rem;">${counts.moderate}</div>
           </div>
-          <div class="card" style="padding:1rem;border-color:var(--teal-200);background:rgba(240,253,250,0.6);">
-            <span class="muted-xs" style="font-weight:600;color:var(--teal-800);">Low Indicators</span>
-            <div class="font-mono" style="font-size:1.65rem;font-weight:700;color:var(--teal-900);margin-top:0.2rem;">${counts.low}</div>
+          <div class="card" style="padding:1rem;background:var(--lime-100);">
+            <span class="muted-xs font-mono" style="font-weight:700;color:#111111;">LOW INDICATORS</span>
+            <div class="font-mono" style="font-size:1.65rem;font-weight:700;color:#111111;margin-top:0.2rem;">${counts.low}</div>
           </div>
         </div>
 

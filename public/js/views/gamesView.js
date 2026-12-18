@@ -260,21 +260,21 @@ export function createGamesController() {
 
     container.innerHTML = `
       <div class="container-medium" style="display:flex;flex-direction:column;gap:1.25rem;">
-        <!-- Mockup Right-Screen Style Header + Level Bar -->
-        <div class="card" style="background:linear-gradient(155deg,#ffffff 0%,#ede8fc 100%);display:flex;flex-direction:column;gap:1rem;">
+        <!-- Swiss Header + Level Bar -->
+        <div class="card" style="background:transparent;border-top:none;padding:0.25rem 0 0.75rem;display:flex;flex-direction:column;gap:1rem;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;">
             <div>
-              <h1 class="font-display" style="font-size:1.85rem;font-weight:700;line-height:1.15;color:var(--ink-900);">
+              <h1 class="font-display" style="font-size:2rem;font-weight:700;line-height:1.05;color:#111111;">
                 Pick a New<br /><span class="italic-accent">Practice Game</span>
               </h1>
             </div>
             <div style="display:flex;align-items:center;gap:0.75rem;">
-              <div style="border-radius:1rem;background:var(--violet-600);color:#fff;padding:0.55rem 0.95rem;display:flex;align-items:center;gap:0.65rem;">
-                <span style="font-size:1.35rem;">🏆</span>
+              <div style="border-radius:9999px;background:var(--bg-subtle);color:#111111;padding:0.55rem 1rem;display:flex;align-items:center;gap:0.65rem;">
+                <span style="font-size:1.25rem;">🏆</span>
                 <div>
-                  <div class="font-display" style="font-size:0.85rem;font-weight:700;">Level ${level} · ${progress.stars} ★</div>
-                  <div style="height:0.35rem;width:6.5rem;border-radius:9999px;background:rgba(255,255,255,0.25);margin-top:0.25rem;overflow:hidden;">
-                    <div style="height:100%;width:${levelPct}%;background:var(--peach-400);border-radius:9999px;"></div>
+                  <div class="font-mono" style="font-size:0.82rem;font-weight:700;">LVL ${level} · ${progress.stars} ★</div>
+                  <div style="height:0.35rem;width:6.5rem;border-radius:9999px;background:rgba(17,17,17,0.12);margin-top:0.25rem;overflow:hidden;">
+                    <div style="height:100%;width:${levelPct}%;background:var(--coral-600);border-radius:9999px;"></div>
                   </div>
                 </div>
               </div>
@@ -320,7 +320,7 @@ export function createGamesController() {
               const isSelected = activeGame === g.id;
               return `
               <div class="feature-card-mock" data-pick-game="${g.id}" style="${
-                isSelected ? 'border-color:var(--violet-600);box-shadow:0 0 0 2px rgba(120,104,205,0.28);' : ''
+                isSelected ? 'background:var(--lime-100);' : ''
               }">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
                   <div class="font-display" style="font-size:1rem;font-weight:700;line-height:1.35;color:var(--ink-900);">
