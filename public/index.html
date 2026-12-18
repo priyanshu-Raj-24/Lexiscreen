@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
@@ -46,56 +46,117 @@
       </div>
     </section>
 
-    <!-- Starting Screen 2: Interactive Cursor-Reveal Front Cover -->
-    <section class="intro-splash no-print" id="intro-splash" aria-label="Interactive Dyslexia Reveal">
-      <div class="intro-stage" id="intro-stage">
-        <div class="intro-base-layer" aria-hidden="true"></div>
-        <div class="intro-reveal-layer" id="intro-reveal-layer" aria-hidden="true"></div>
-        <div class="intro-cursor-glow" id="intro-cursor-glow" aria-hidden="true"></div>
+    <!-- Screen 2: Kinetic Swiss Start Page -->
+    <section class="intro-splash no-print" id="intro-splash" aria-label="LexiScreen Start and Instructions">
+      <div class="swiss-topbar">
+        <span class="swiss-mono-label">EARLY DYSLEXIA SCREENING &amp; LITERACY PROJECT</span>
+        <span class="swiss-mono-label">VOL. 01 / LEXISCREEN</span>
       </div>
 
-      <div class="intro-overlay-ui">
-        <div class="intro-hint-pill" id="intro-hint-pill">
-          Move your cursor across the screen to reveal · New User Guide
+      <div class="swiss-main-grid">
+        <div class="swiss-left-col">
+          <h1 class="swiss-kinetic-title" id="swiss-kinetic-title" aria-label="READ. WRITE. THRIVE.">
+            <span class="swiss-word swiss-word-dark">
+              <span class="kinetic-char">R</span><span class="kinetic-char">E</span><span class="kinetic-char">A</span><span class="kinetic-char">D</span><span class="kinetic-char">.</span>
+            </span>
+            <span class="swiss-word swiss-word-coral">
+              <span class="kinetic-char">W</span><span class="kinetic-char">R</span><span class="kinetic-char">I</span><span class="kinetic-char">T</span><span class="kinetic-char">E</span><span class="kinetic-char">.</span>
+            </span>
+            <span class="swiss-word swiss-word-dark">
+              <span class="kinetic-char">T</span><span class="kinetic-char">H</span><span class="kinetic-char">R</span><span class="kinetic-char">I</span><span class="kinetic-char">V</span><span class="kinetic-char">E</span><span class="kinetic-char">.</span>
+            </span>
+          </h1>
+
+          <p class="swiss-subtitle">
+            Complex signs.<br />Simple steps.
+          </p>
+
+          <div class="swiss-instructions" aria-label="Instructions for new users">
+            <div class="swiss-inst-card">
+              <span class="swiss-inst-num">01</span>
+              <div>
+                <strong>Upload &amp; Record</strong>
+                <p>Give consent, upload a handwriting photo &amp; record 30s reading (or try a sample).</p>
+              </div>
+            </div>
+            <div class="swiss-inst-card">
+              <span class="swiss-inst-num">02</span>
+              <div>
+                <strong>Dual-AI Report</strong>
+                <p>Compare rule-based &amp; self-training AI scores and export a plain-language PDF.</p>
+              </div>
+            </div>
+            <div class="swiss-inst-card">
+              <span class="swiss-inst-num">03</span>
+              <div>
+                <strong>Games &amp; Helper</strong>
+                <p>Play 6 kid-safe phonics games and use the daily reading helper.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="swiss-cta-row">
+            <button type="button" class="swiss-start-btn" id="intro-start-btn">
+              <span>Start</span>
+              <span class="swiss-start-arrow" aria-hidden="true">↗</span>
+            </button>
+            <span class="swiss-safety-note">
+              Screening aid only (not a diagnosis) · Raw photos &amp; audio auto-deleted.
+            </span>
+          </div>
         </div>
-        <h1 class="intro-brand-title">LexiScreen</h1>
-        <p class="intro-brand-sub">
-          Spotting early signs of dyslexia from a child’s handwriting &amp; reading voice
-        </p>
 
-        <div class="intro-steps-grid" aria-label="Quick instructions for new users">
-          <div class="intro-step-item">
-            <span class="intro-step-num">1</span>
-            <div>
-              <strong>Upload &amp; Record</strong>
-              <p>Give consent, upload a handwriting photo &amp; record 30s reading (or load a sample).</p>
+        <div class="swiss-right-col">
+          <div class="swiss-bento-header">
+            <span>LEXISCREEN / VISUAL SYSTEM</span>
+            <span>001</span>
+          </div>
+
+          <div class="swiss-bento-grid">
+            <div class="bento-tile bento-black bento-tall">
+              <span class="bento-idx">01</span>
+              <span class="bento-glyph kinetic-char">Aa</span>
+            </div>
+            <div class="bento-tile bento-coral bento-wide">
+              <span class="bento-idx">02</span>
+              <span class="bento-glyph kinetic-char">{30s}</span>
+            </div>
+            <div class="bento-tile bento-cream">
+              <span class="bento-idx">03</span>
+              <span class="bento-glyph kinetic-char">&lt;/&gt;</span>
+            </div>
+            <div class="bento-tile bento-lime">
+              <span class="bento-idx">04</span>
+              <span class="bento-glyph kinetic-char">6+</span>
+            </div>
+            <div class="bento-tile bento-cream">
+              <span class="bento-idx">05</span>
+              <span class="bento-glyph kinetic-char">01</span>
+            </div>
+            <div class="bento-tile bento-black">
+              <span class="bento-idx">06</span>
+              <span class="bento-glyph kinetic-char">=&gt;</span>
+            </div>
+            <div class="bento-tile bento-cream">
+              <span class="bento-idx">07</span>
+              <span class="bento-glyph kinetic-char">(b/d)</span>
+            </div>
+            <div class="bento-tile bento-coral">
+              <span class="bento-idx">08</span>
+              <span class="bento-glyph kinetic-char">+</span>
             </div>
           </div>
-          <div class="intro-step-item">
-            <span class="intro-step-num">2</span>
-            <div>
-              <strong>View Clear Report</strong>
-              <p>Review highlighted patterns, risk indicator &amp; download a plain-language PDF.</p>
-            </div>
-          </div>
-          <div class="intro-step-item">
-            <span class="intro-step-num">3</span>
-            <div>
-              <strong>Play &amp; Practice</strong>
-              <p>Explore 6 kid-safe phonics, mirror-letter, syllable &amp; rhyming games.</p>
-            </div>
+
+          <div class="swiss-bento-footer">
+            <span>FORM. PHONICS. FLUENCY.</span>
+            <span>FIG. 01</span>
           </div>
         </div>
-
-        <p class="intro-safety-note">
-          Screening aid only (not a diagnosis) · Raw photos &amp; audio are deleted right after analysis.
-        </p>
-
-        <button type="button" class="intro-start-btn" id="intro-start-btn">
-          <span>Start</span>
-          <span aria-hidden="true">→</span>
-        </button>
       </div>
+
+      <button type="button" class="swiss-lime-orb" id="intro-orb-btn" aria-label="Start LexiScreen">
+        ↗
+      </button>
     </section>
 
     <div class="app-shell">

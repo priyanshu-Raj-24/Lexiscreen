@@ -72,14 +72,15 @@ if (kidsSafeIcon) {
   kidsSafeIcon.innerHTML = iconSvg('shieldCheck', 'icon-sm');
 }
 
-// Front Entrance Splash (cursor-reveal + Start button)
+// Kinetic Swiss Start Page (moving letters + Start buttons)
 const introSplash = document.getElementById('intro-splash');
 const introStartBtn = document.getElementById('intro-start-btn');
+const introOrbBtn = document.getElementById('intro-orb-btn');
 
 if (kidsSplash && kidsFreshBtn && kidsResumeBtn) {
   kidsFreshBtn.addEventListener('click', () => {
     kidsSplash.classList.add('dismissed');
-    // Proceed to cursor-reveal DYSLEXIA entrance screen
+    // Proceed to kinetic Swiss start page
     if (!introSplash) {
       document.body.classList.remove('intro-locked');
     }
@@ -93,34 +94,50 @@ if (kidsSplash && kidsFreshBtn && kidsResumeBtn) {
   });
 }
 
-if (introSplash && introStartBtn) {
-  const updateSpotlight = (clientX, clientY) => {
-    const rect = introSplash.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    introSplash.style.setProperty('--mx', `${x}px`);
-    introSplash.style.setProperty('--my', `${y}px`);
-    introSplash.classList.add('cursor-active');
+if (introSplash) {
+  const kineticChars = Array.from(introSplash.querySelectorAll('.kinetic-char'));
+
+  // Push and tilt nearby letters smoothly around cursor
+  const moveLetters = (clientX, clientY) => {
+    const radius = 210;
+    for (const ch of kineticChars) {
+      const rect = ch.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = cx - clientX;
+      const dy = cy - clientY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < radius && dist > 0.5) {
+        const force = (1 - dist / radius) * 26;
+        const tx = ((dx / dist) * force).toFixed(1);
+        const ty = ((dy / dist) * force).toFixed(1);
+        const rot = (((dx / radius) * 14) * (1 - dist / radius)).toFixed(1);
+        ch.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg)`;
+      } else {
+        ch.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+      }
+    }
   };
 
-  introSplash.addEventListener('mousemove', (e) => {
-    updateSpotlight(e.clientX, e.clientY);
-  });
-
-  introSplash.addEventListener('touchmove', (e) => {
-    if (e.touches && e.touches[0]) {
-      updateSpotlight(e.touches[0].clientX, e.touches[0].clientY);
+  const resetLetters = () => {
+    for (const ch of kineticChars) {
+      ch.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
     }
-  });
+  };
 
-  introSplash.addEventListener('mouseleave', () => {
-    introSplash.classList.remove('cursor-active');
+  introSplash.addEventListener('mousemove', (e) => moveLetters(e.clientX, e.clientY));
+  introSplash.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches[0]) moveLetters(e.touches[0].clientX, e.touches[0].clientY);
   });
+  introSplash.addEventListener('mouseleave', resetLetters);
 
-  introStartBtn.addEventListener('click', () => {
+  const enterSite = () => {
     introSplash.classList.add('dismissed');
     document.body.classList.remove('intro-locked');
-  });
+  };
+  if (introStartBtn) introStartBtn.addEventListener('click', enterSite);
+  if (introOrbBtn) introOrbBtn.addEventListener('click', enterSite);
 }
 
 // Hydrate static header/modal icons
