@@ -12,7 +12,30 @@
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body>
+  <body class="intro-locked">
+    <!-- Interactive Front Cover Splash -->
+    <section class="intro-splash no-print" id="intro-splash" aria-label="Welcome to LexiScreen">
+      <div class="intro-stage" id="intro-stage">
+        <div class="intro-base-layer" aria-hidden="true"></div>
+        <div class="intro-reveal-layer" id="intro-reveal-layer" aria-hidden="true"></div>
+        <div class="intro-cursor-glow" id="intro-cursor-glow" aria-hidden="true"></div>
+      </div>
+
+      <div class="intro-overlay-ui">
+        <div class="intro-hint-pill" id="intro-hint-pill">
+          Move your cursor across the screen to reveal
+        </div>
+        <h1 class="intro-brand-title">LexiScreen</h1>
+        <p class="intro-brand-sub">
+          Spotting early signs of dyslexia from a child’s handwriting &amp; reading voice
+        </p>
+        <button type="button" class="intro-start-btn" id="intro-start-btn">
+          <span>Start</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
     <div class="app-shell">
       <header class="site-header no-print">
         <div class="container header-inner">
