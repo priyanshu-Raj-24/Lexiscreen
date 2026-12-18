@@ -5,11 +5,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runRuleBasedScoring } from './scoringEngine.js';
+import {
+  buildDualComparison,
+  createInitialModelState,
+  predictWithAdaptiveAi,
+  trainAdaptiveAiStep,
+} from './adaptiveModel.js';
 
 // Keep scores locally; temp uploads get deleted immediately
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'screenings.json');
+const MODEL_FILE = path.join(DATA_DIR, 'adaptive-model.json');
 const TEMP_UPLOAD_DIR = path.join(os.tmpdir(), 'lexiscreen-temp-uploads');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -416,6 +423,24 @@ function writeStore(records) {
   fs.writeFileSync(DB_FILE, JSON.stringify(records, null, 2), 'utf-8');
 }
 
+// Load or initialize self-training AI model weights
+function readModelState() {
+  try {
+    if (!fs.existsSync(MODEL_FILE)) {
+      const init = createInitialModelState();
+      fs.writeFileSync(MODEL_FILE, JSON.stringify(init, null, 2), 'utf-8');
+      return init;
+    }
+    return JSON.parse(fs.readFileSync(MODEL_FILE, 'utf-8'));
+  } catch {
+    return createInitialModelState();
+  }
+}
+
+function writeModelState(state) {
+  fs.writeFileSync(MODEL_FILE, JSON.stringify(state, null, 2), 'utf-8');
+}
+
 const app = express();
 app.use(express.json({ limit: '4mb' }));
 
@@ -477,6 +502,23 @@ app.post(
 
       const report = runRuleBasedScoring(payload, payload.analysisMode || 'local-rules');
 
+      // Score with in-built AI, then auto-train on sample
+      const currentModel = readModelState();
+      const aiBefore = predictWithAdaptiveAi(report.signals, currentModel);
+      const nextModel = trainAdaptiveAiStep(
+        currentModel,
+        report.signals,
+        report.totalScore / 100,
+        false
+      );
+      writeModelState(nextModel);
+
+      report.modelComparison = buildDualComparison(
+        report,
+        { ...aiBefore, trainingSamples: nextModel.trainingSamples, weights: nextModel.weights },
+        payload.geminiAiResult || null
+      );
+
       // Store scores only, capped at 100 entries
       if (payload.saveToDashboard !== false) {
         const current = readStore();
@@ -485,7 +527,7 @@ app.post(
       }
 
       cleanupTempFiles();
-      return res.status(201).json({ report });
+      return res.status(201).json({ report, modelState: nextModel });
     } catch (err) {
       return res.status(400).json({
         error: err instanceof Error ? err.message : 'Invalid screening payload',
@@ -502,6 +544,47 @@ app.delete('/api/screenings/:id', (req, res) => {
   const next = current.filter((item) => item.id !== id);
   writeStore(next);
   res.json({ deleted: next.length !== current.length, id });
+});
+
+// Return current in-built AI weights and sample count
+app.get('/api/model', (_req, res) => {
+  res.json({ modelState: readModelState() });
+});
+
+// Train in-built AI immediately from teacher/specialist feedback
+app.post('/api/model/feedback', (req, res) => {
+  const { screeningId, confirmedLevel, signals } = req.body || {};
+  const records = readStore();
+  const found = records.find((r) => r.id === screeningId);
+  const targetSignals = found?.signals || signals;
+
+  if (!Array.isArray(targetSignals) || targetSignals.length === 0) {
+    return res.status(400).json({ error: 'Valid screening signals are required for training.' });
+  }
+
+  const levelMap = { LOW: 0.12, MODERATE: 0.52, HIGH: 0.88 };
+  const target01 = levelMap[confirmedLevel];
+  if (target01 === undefined) {
+    return res.status(400).json({ error: 'confirmedLevel must be LOW, MODERATE, or HIGH.' });
+  }
+
+  const nextModel = trainAdaptiveAiStep(readModelState(), targetSignals, target01, true);
+  writeModelState(nextModel);
+
+  let updatedReport = found || null;
+  if (found) {
+    const newPred = predictWithAdaptiveAi(found.signals, nextModel);
+    found.modelComparison = buildDualComparison(
+      found,
+      newPred,
+      found.modelComparison?.geminiAi || null
+    );
+    found.feedbackRecorded = confirmedLevel;
+    writeStore(records);
+    updatedReport = found;
+  }
+
+  return res.json({ modelState: nextModel, report: updatedReport });
 });
 
 // Serve static frontend and local jspdf bundle

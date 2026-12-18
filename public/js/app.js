@@ -1,6 +1,12 @@
 import { iconSvg } from './icons.js';
 import { DEMO_PRESETS, READING_PASSAGES } from './samples.js';
 import { runRuleBasedScoring } from './scoringEngine.js';
+import {
+  buildDualComparison,
+  createInitialModelState,
+  predictWithAdaptiveAi,
+  trainAdaptiveAiStep,
+} from './adaptiveModel.js';
 import { renderOverviewView } from './views/overviewView.js';
 import { renderReportView } from './views/reportView.js';
 import { createDashboardController } from './views/dashboardView.js';
@@ -201,6 +207,43 @@ function renderMain() {
       onOpenDashboard: () => navigateTo('dashboard'),
       onOpenGames: () => navigateTo('games'),
       onOpenToolkit: () => navigateTo('toolkit'),
+      onTrainFeedback: async (rep, confirmedLevel) => {
+        try {
+          const res = await fetch('/api/model/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              screeningId: rep.id,
+              confirmedLevel,
+              signals: rep.signals,
+            }),
+          });
+          if (!res.ok) throw new Error('offline');
+          const data = await res.json();
+          if (data.modelState) {
+            localStorage.setItem('lexiscreen_adaptive_model_v1', JSON.stringify(data.modelState));
+          }
+          if (data.report) activeReport = data.report;
+        } catch {
+          // Train local adaptive AI when backend is unreachable
+          let model = createInitialModelState();
+          try {
+            const raw = localStorage.getItem('lexiscreen_adaptive_model_v1');
+            if (raw) model = JSON.parse(raw);
+          } catch {
+            // ignore
+          }
+          const map = { LOW: 0.12, MODERATE: 0.52, HIGH: 0.88 };
+          const next = trainAdaptiveAiStep(model, rep.signals, map[confirmedLevel] ?? 0.5, true);
+          localStorage.setItem('lexiscreen_adaptive_model_v1', JSON.stringify(next));
+          const pred = predictWithAdaptiveAi(rep.signals, next);
+          rep.modelComparison = buildDualComparison(rep, pred, rep.modelComparison?.geminiAi || null);
+          rep.feedbackRecorded = confirmedLevel;
+          activeReport = rep;
+        }
+        screenings = screenings.map((s) => (s.id === activeReport.id ? activeReport : s));
+        renderMain();
+      },
     });
     return;
   }

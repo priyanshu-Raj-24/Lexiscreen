@@ -1,5 +1,11 @@
 import { escapeHtml, iconSvg } from '../icons.js';
 import {
+  buildDualComparison,
+  createInitialModelState,
+  predictWithAdaptiveAi,
+  trainAdaptiveAiStep,
+} from '../adaptiveModel.js';
+import {
   analyzeAudioBlob,
   preprocessHandwritingImage,
   renderSampleHandwritingImage,
@@ -812,8 +818,52 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
           },
         };
 
-        statusMessage = 'Applying documented rule-based scoring layer...';
+        statusMessage = 'Running rule-based scorer & in-built self-training AI...';
         render(container);
+
+        // Ask Gemini for a secondary AI score if key exists
+        let geminiAiResult = null;
+        if (apiKey) {
+          try {
+            const gRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+                apiKey
+              )}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [
+                    {
+                      parts: [
+                        {
+                          text: `Evaluate dyslexia screening indicators (NOT diagnosis). Return strict JSON {"score":0-100,"riskLevel":"LOW"|"MODERATE"|"HIGH","reason":"short 1-sentence reason"}. Expected handwriting: "${payload.handwriting.expectedText}". Observed handwriting: "${payload.handwriting.observedText}". Spacing irregularity: ${payload.handwriting.spacingIrregularity}/100. Letter size variance: ${payload.handwriting.letterSizeVariance}/100. Reading duration: ${payload.audio.durationSec}s, long pauses: ${payload.audio.longPauseCount}, spoken words count: ${payload.audio.spokenWords.length}.`,
+                        },
+                      ],
+                    },
+                  ],
+                }),
+              }
+            );
+            const gData = await gRes.json();
+            const rawTxt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const match = rawTxt.match(/\{[\s\S]*\}/);
+            if (match) {
+              const parsed = JSON.parse(match[0]);
+              if (typeof parsed.score === 'number' && parsed.riskLevel) {
+                geminiAiResult = {
+                  label: 'Gemini 2.5 Flash AI',
+                  score: Math.max(0, Math.min(100, Math.round(parsed.score))),
+                  riskLevel: String(parsed.riskLevel).toUpperCase(),
+                  reason: String(parsed.reason || ''),
+                };
+              }
+            }
+          } catch {
+            // Keep Gemini comparison optional on network error
+          }
+        }
+        payload.geminiAiResult = geminiAiResult;
 
         const formData = new FormData();
         formData.append('payload', JSON.stringify(payload));
@@ -826,9 +876,35 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
           if (!response.ok) throw new Error('API error');
           const json = await response.json();
           report = json.report;
+          if (json.modelState) {
+            try {
+              localStorage.setItem('lexiscreen_adaptive_model_v1', JSON.stringify(json.modelState));
+            } catch {
+              // ignore
+            }
+          }
         } catch {
-          // Run local scoring fallback if backend is offline
+          // Run local scoring and local self-training fallback
           report = runRuleBasedScoring(payload, payload.analysisMode);
+          let localModel = createInitialModelState();
+          try {
+            const savedM = localStorage.getItem('lexiscreen_adaptive_model_v1');
+            if (savedM) localModel = JSON.parse(savedM);
+          } catch {
+            // ignore
+          }
+          const aiPred = predictWithAdaptiveAi(report.signals, localModel);
+          const nextModel = trainAdaptiveAiStep(localModel, report.signals, report.totalScore / 100, false);
+          try {
+            localStorage.setItem('lexiscreen_adaptive_model_v1', JSON.stringify(nextModel));
+          } catch {
+            // ignore
+          }
+          report.modelComparison = buildDualComparison(
+            report,
+            { ...aiPred, trainingSamples: nextModel.trainingSamples, weights: nextModel.weights },
+            geminiAiResult
+          );
         }
 
         // Wipe raw photo and audio from browser memory
