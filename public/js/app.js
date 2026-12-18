@@ -78,6 +78,20 @@ const introStartBtn = document.getElementById('intro-start-btn');
 const introOrbBtn = document.getElementById('intro-orb-btn');
 
 if (kidsSplash && kidsFreshBtn && kidsResumeBtn) {
+  // Reveal warm dyslexia background around cursor
+  const updateKidsBg = (clientX, clientY) => {
+    const rect = kidsSplash.getBoundingClientRect();
+    kidsSplash.style.setProperty('--kmx', `${clientX - rect.left}px`);
+    kidsSplash.style.setProperty('--kmy', `${clientY - rect.top}px`);
+    kidsSplash.classList.add('bg-active');
+  };
+
+  kidsSplash.addEventListener('mousemove', (e) => updateKidsBg(e.clientX, e.clientY));
+  kidsSplash.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches[0]) updateKidsBg(e.touches[0].clientX, e.touches[0].clientY);
+  });
+  kidsSplash.addEventListener('mouseleave', () => kidsSplash.classList.remove('bg-active'));
+
   kidsFreshBtn.addEventListener('click', () => {
     kidsSplash.classList.add('dismissed');
     // Proceed to kinetic Swiss start page

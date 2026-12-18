@@ -886,10 +886,29 @@ body.intro-locked { overflow: hidden; }
   justify-content: center;
   padding: 1rem;
   background: #f3f1eb;
+  --kmx: 50%;
+  --kmy: 50%;
   transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
 }
 .kids-splash.dismissed { opacity: 0; transform: scale(1.02); visibility: hidden; pointer-events: none; }
+.kids-bg-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: url('/assets/kids-bg-dyslexia.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 0.28s ease;
+  -webkit-mask-image: radial-gradient(circle 280px at var(--kmx) var(--kmy), #000 0%, rgba(0, 0, 0, 0.8) 45%, rgba(0, 0, 0, 0.2) 75%, transparent 100%);
+  mask-image: radial-gradient(circle 280px at var(--kmx) var(--kmy), #000 0%, rgba(0, 0, 0, 0.8) 45%, rgba(0, 0, 0, 0.2) 75%, transparent 100%);
+}
+.kids-splash.bg-active .kids-bg-reveal { opacity: 0.92; }
 .kids-splash-card {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 26rem;
   max-height: 94vh;
