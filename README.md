@@ -65,7 +65,6 @@ A privacy-first, mobile-friendly **early dyslexia screening aid** that analyzes 
 - [API Endpoints](#api-endpoints)
 - [Project Structure](#project-structure)
 - [Running Locally](#running-locally)
-- [Deploying with GitHub + Render](#deploying-with-github--render)
 
 ---
 
@@ -318,20 +317,3 @@ npm start
 
 Open `http://localhost:3001` in your browser.  
 *(Optional: click **Local Rules Mode** in the top bar to connect your own Google Gemini API key for live handwriting OCR and AI comparison—no API key is required for core functionality.)*
-
----
-
-## Deploying with GitHub + Render
-
-Because LexiScreen includes an Express backend (and serves `jsPDF` from `node_modules`), deploy it on a Node host rather than GitHub Pages:
-
-1. Push your repository to GitHub.
-2. Create a new **Web Service** on [Render](https://render.com) connected to your repo (`main` branch).
-3. Configure:
-   - **Runtime:** `Node`
-   - **Root Directory:** *(leave blank)*
-   - **Build Command:** `npm install`
-   - **Start Command:** `npm start`
-4. Deploy — Render automatically reads `"engines": { "node": ">=18" }` from `package.json`, injects `PORT`, and provides **HTTPS** (required on mobile for camera/microphone capture and **Add to Home Screen** PWA installation).
-
-> **Note on persistence:** Free-tier hosts use an ephemeral disk, so `server/data/` resets on redeploy (the app keeps starter records and falls back to `localStorage` on each device). Attach a persistent disk or database if you need server-side records to persist across redeploys.
