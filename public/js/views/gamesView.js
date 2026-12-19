@@ -203,6 +203,13 @@ export function createGamesController() {
       clearTimeout(memoryTimer);
       memoryTimer = null;
     }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
     activeWordIdx = null;
   }
 
@@ -283,9 +290,9 @@ export function createGamesController() {
 
           <!-- Search Bar + Category Filter Pills -->
           <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
-            <div class="search-pill-bar" style="flex:1;min-width:14rem;">
+            <div class="search-pill-bar gm-search-wrap">
               ${iconSvg('search')}
-              <input type="text" id="gm-search" value="${escapeHtml(gameSearch)}" placeholder="Search games (e.g. rhyme, mirror, chopper)..." />
+              <input type="search" id="gm-search" value="${escapeHtml(gameSearch)}" placeholder="Search games (e.g. rhyme, mirror, chopper)..." />
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
               ${[
@@ -360,7 +367,7 @@ export function createGamesController() {
         </div>
 
         <!-- ACTIVE GAME STAGE -->
-        <div id="gm-active-stage" class="card ${TINTS[tint].cls} ${wideSpacing ? 'wide-spacing' : ''}" style="border-radius:1.75rem;padding:2rem;">
+        <div id="gm-active-stage" class="card game-stage ${TINTS[tint].cls} ${wideSpacing ? 'wide-spacing' : ''}">
           ${
             activeGame === 'mirror'
               ? `
@@ -458,7 +465,7 @@ export function createGamesController() {
                     <div style="display:flex;align-items:center;gap:0.4rem;border-radius:9999px;border:1px solid var(--border-strong);background:#fff;padding:0.35rem 0.75rem;font-size:0.75rem;">
                       <span>Pace:</span>
                       <input type="range" id="gm-wpm-range" min="40" max="100" step="5" value="${paceWpm}" style="width:5rem;" />
-                      <span class="font-mono" style="font-weight:700;">${paceWpm} WPM</span>
+                      <span class="font-mono" id="gm-wpm-val" style="font-weight:700;">${paceWpm} WPM</span>
                     </div>
                   </div>
                 </div>
@@ -625,12 +632,17 @@ export function createGamesController() {
     const searchEl = container.querySelector('#gm-search');
     if (searchEl) {
       searchEl.addEventListener('input', (e) => {
+        const pos = e.target.selectionStart ?? e.target.value.length;
         gameSearch = e.target.value;
         render(container);
         const next = container.querySelector('#gm-search');
         if (next) {
           next.focus();
-          next.setSelectionRange(gameSearch.length, gameSearch.length);
+          try {
+            next.setSelectionRange(pos, pos);
+          } catch {
+            // type="search" on some browsers may throw on setSelectionRange
+          }
         }
       });
     }
@@ -753,7 +765,13 @@ export function createGamesController() {
         showSyllables = !showSyllables;
         render(container);
       });
-      container.querySelector('#gm-wpm-range').addEventListener('change', (e) => {
+      const wpmEl = container.querySelector('#gm-wpm-range');
+      wpmEl.addEventListener('input', (e) => {
+        paceWpm = Number(e.target.value);
+        const lbl = container.querySelector('#gm-wpm-val');
+        if (lbl) lbl.textContent = `${paceWpm} WPM`;
+      });
+      wpmEl.addEventListener('change', (e) => {
         paceWpm = Number(e.target.value);
         render(container);
       });
@@ -891,6 +909,7 @@ export function createGamesController() {
       }
     } else if (activeGame === 'memory-match') {
       container.querySelector('#gm-mem-reset').addEventListener('click', () => {
+        stopAutoPace();
         memoryDeck = buildMemoryDeck(memorySetIdx);
         flippedIndices = [];
         matchedKeys = new Set();
@@ -937,6 +956,7 @@ export function createGamesController() {
       const nextMem = container.querySelector('#gm-mem-next-set');
       if (nextMem) {
         nextMem.addEventListener('click', () => {
+          stopAutoPace();
           memorySetIdx = (memorySetIdx + 1) % MEMORY_SETS.length;
           memoryDeck = buildMemoryDeck(memorySetIdx);
           flippedIndices = [];

@@ -54,6 +54,8 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
   let statusMessage = '';
 
   let mediaRecorder = null;
+  let activeAudioCtx = null;
+  let activeSessionId = 0;
   let audioChunks = [];
   let timerId = null;
   let analyserId = null;
@@ -65,8 +67,9 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
     return READING_PASSAGES.find((p) => p.id === passageId) || READING_PASSAGES[0];
   }
 
-  // Stop active mic streams and timers on exit
+  // Stop active mic streams, audio context, recorder, and timers on exit
   function cleanupStreams() {
+    activeSessionId += 1;
     if (timerId) {
       clearInterval(timerId);
       timerId = null;
@@ -75,18 +78,39 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
       clearInterval(analyserId);
       analyserId = null;
     }
+    if (mediaRecorder) {
+      try {
+        mediaRecorder.onstop = null;
+        mediaRecorder.ondataavailable = null;
+        if (mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      } catch {
+        // ignore
+      }
+      mediaRecorder = null;
+    }
     if (audioStream) {
       audioStream.getTracks().forEach((t) => t.stop());
       audioStream = null;
     }
+    if (activeAudioCtx) {
+      const ctxToClose = activeAudioCtx;
+      activeAudioCtx = null;
+      try {
+        if (ctxToClose.state !== 'closed') ctxToClose.close().catch(() => {});
+      } catch {
+        // ignore
+      }
+    }
     if (recognition) {
       try {
+        recognition.onresult = null;
         recognition.stop();
       } catch {
         // ignore
       }
       recognition = null;
     }
+    isRecording = false;
   }
 
   // Re-run canvas cleanup after tilt or contrast change
@@ -98,10 +122,11 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
       spacingIrregularity = metrics.spacingIrregularity;
       letterSizeVariance = metrics.letterSizeVariance;
       estimatedLines = metrics.estimatedLines;
-      render(container);
     } catch {
-      // ignore canvas decode error
+      // Fallback to raw image preview if canvas decoding fails
+      if (!cleanedImageUrl) cleanedImageUrl = rawImageUrl;
     }
+    render(container);
   }
 
   // Fill form with realistic sample handwriting and audio
@@ -283,7 +308,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
                 </div>
               </div>
 
-              <div style="display:flex;justify-content:flex-end;">
+              <div style="display:flex;justify-content:flex-end;" class="step-actions">
                 <button type="button" id="sc-to-hw" class="btn btn-primary" ${canProceed ? '' : 'disabled'}>
                   <span>Continue to Handwriting Sample</span>
                   ${iconSvg('arrowRight')}
@@ -309,12 +334,19 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
 
               <div class="grid-2">
                 <div style="display:flex;flex-direction:column;gap:0.85rem;">
-                  <label class="dropzone">
-                    <span class="text-teal">${iconSvg('upload', 'icon-lg')}</span>
-                    <span style="margin-top:0.45rem;font-size:0.875rem;font-weight:700;">Upload handwriting photo</span>
-                    <span class="muted-xs">PNG or JPG — cleaned automatically on canvas</span>
-                    <input type="file" id="sc-hw-file" accept="image/*" class="hidden" />
-                  </label>
+                  <div class="hw-upload-stack">
+                    <label class="dropzone">
+                      <span class="text-teal">${iconSvg('upload', 'icon-lg')}</span>
+                      <span style="margin-top:0.45rem;font-size:0.875rem;font-weight:700;">Upload handwriting photo</span>
+                      <span class="muted-xs">PNG or JPG — cleaned automatically on canvas</span>
+                      <input type="file" id="sc-hw-file" accept="image/*" class="hidden" />
+                    </label>
+                    <label class="btn btn-peach camera-capture-btn" style="cursor:pointer;">
+                      ${iconSvg('camera')}
+                      <span>Take Photo with Camera</span>
+                      <input type="file" id="sc-hw-camera" accept="image/*" capture="environment" class="hidden" />
+                    </label>
+                  </div>
 
                   <div class="pipeline-box" style="display:flex;flex-direction:column;gap:0.75rem;">
                     <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;">
@@ -323,13 +355,13 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
                     </div>
                     <div>
                       <div style="display:flex;justify-content:space-between;" class="muted-xs">
-                        <span>Straighten / Deskew</span><span class="font-mono">${rotationDeg}°</span>
+                        <span>Straighten / Deskew</span><span class="font-mono" id="sc-rot-val">${rotationDeg}°</span>
                       </div>
                       <input type="range" id="sc-rot-range" min="-10" max="10" step="0.5" value="${rotationDeg}" style="width:100%;" />
                     </div>
                     <div>
                       <div style="display:flex;justify-content:space-between;" class="muted-xs">
-                        <span>Ink Contrast Adjustment</span><span class="font-mono">${contrast.toFixed(2)}x</span>
+                        <span>Ink Contrast Adjustment</span><span class="font-mono" id="sc-con-val">${contrast.toFixed(2)}x</span>
                       </div>
                       <input type="range" id="sc-con-range" min="0.9" max="2.2" step="0.05" value="${contrast}" style="width:100%;" />
                     </div>
@@ -376,7 +408,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
                 ${visionNote ? `<p class="muted-xs text-teal">${escapeHtml(visionNote)}</p>` : ''}
               </div>
 
-              <div style="display:flex;justify-content:space-between;">
+              <div class="step-actions">
                 <button type="button" id="sc-back-consent" class="btn btn-outline">${iconSvg('arrowLeft')} <span>Back</span></button>
                 <button type="button" id="sc-to-audio" class="btn btn-primary"><span>Continue to 30s Reading</span> ${iconSvg('arrowRight')}</button>
               </div>
@@ -405,7 +437,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
                 <div class="mini-card" style="background:rgba(245,245,244,0.65);display:flex;flex-direction:column;justify-content:space-between;">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
                     <span class="field-label">In-Browser Microphone (Max 30s)</span>
-                    <span class="font-mono" style="font-size:0.875rem;font-weight:700;color:var(--teal-800);">${String(recordSeconds).padStart(2, '0')}s / 30s</span>
+                    <span class="font-mono" id="sc-rec-timer" style="font-size:0.875rem;font-weight:700;color:var(--teal-800);">${String(recordSeconds).padStart(2, '0')}s / 30s</span>
                   </div>
                   <div class="waveform-box" id="sc-waveform">
                     ${waveformPeaks
@@ -422,7 +454,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
                   <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                     ${
                       isRecording
-                        ? `<button type="button" id="sc-stop-rec" class="btn btn-danger" style="flex:1;">${iconSvg('square')} <span>Stop (${30 - recordSeconds}s left)</span></button>`
+                        ? `<button type="button" id="sc-stop-rec" class="btn btn-danger" style="flex:1;">${iconSvg('square')} <span id="sc-rec-left">Stop (${30 - recordSeconds}s left)</span></button>`
                         : `<button type="button" id="sc-start-rec" class="btn btn-primary" style="flex:1;">${iconSvg('mic')} <span>Start Recording</span></button>`
                     }
                     <label class="btn btn-outline btn-sm" style="cursor:pointer;">
@@ -471,7 +503,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
                 }
               </div>
 
-              <div style="display:flex;justify-content:space-between;">
+              <div class="step-actions">
                 <button type="button" id="sc-back-hw" class="btn btn-outline">${iconSvg('arrowLeft')} <span>Back</span></button>
                 <button type="button" id="sc-run-btn" class="btn btn-primary">${iconSvg('checkCircle')} <span>Analyze &amp; Generate Report</span></button>
               </div>
@@ -537,8 +569,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
         render(container);
       });
     } else if (step === 'handwriting') {
-      container.querySelector('#sc-hw-file').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
+      const handleImageSelection = (file) => {
         if (!file) return;
         rawImageFile = file;
         const reader = new FileReader();
@@ -553,12 +584,33 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
           }
         };
         reader.readAsDataURL(file);
+      };
+      container.querySelector('#sc-hw-file').addEventListener('change', (e) => {
+        handleImageSelection(e.target.files?.[0]);
       });
-      container.querySelector('#sc-rot-range').addEventListener('change', (e) => {
+      const camInput = container.querySelector('#sc-hw-camera');
+      if (camInput) {
+        camInput.addEventListener('change', (e) => {
+          handleImageSelection(e.target.files?.[0]);
+        });
+      }
+      const rotRange = container.querySelector('#sc-rot-range');
+      rotRange.addEventListener('input', (e) => {
+        rotationDeg = Number(e.target.value);
+        const lbl = container.querySelector('#sc-rot-val');
+        if (lbl) lbl.textContent = `${rotationDeg}°`;
+      });
+      rotRange.addEventListener('change', (e) => {
         rotationDeg = Number(e.target.value);
         refreshPreprocessedImage(container);
       });
-      container.querySelector('#sc-con-range').addEventListener('change', (e) => {
+      const conRange = container.querySelector('#sc-con-range');
+      conRange.addEventListener('input', (e) => {
+        contrast = Number(e.target.value);
+        const lbl = container.querySelector('#sc-con-val');
+        if (lbl) lbl.textContent = `${contrast.toFixed(2)}x`;
+      });
+      conRange.addEventListener('change', (e) => {
         contrast = Number(e.target.value);
         refreshPreprocessedImage(container);
       });
@@ -626,8 +678,24 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
         startBtn.addEventListener('click', async () => {
           micError = '';
           try {
+            if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+              throw new Error('Recording unavailable');
+            }
+            const sessionId = ++activeSessionId;
             audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder = new MediaRecorder(audioStream);
+            if (sessionId !== activeSessionId) {
+              audioStream.getTracks().forEach((t) => t.stop());
+              audioStream = null;
+              return;
+            }
+            const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+            const supportedType =
+              typeof MediaRecorder.isTypeSupported === 'function'
+                ? preferredTypes.find((t) => MediaRecorder.isTypeSupported(t)) || ''
+                : '';
+            mediaRecorder = supportedType
+              ? new MediaRecorder(audioStream, { mimeType: supportedType })
+              : new MediaRecorder(audioStream);
             audioChunks = [];
             recStartMs = Date.now();
             recordSeconds = 0;
@@ -637,6 +705,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
             // Capture live mic levels for waveform display
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             const ctx = new AudioCtx();
+            activeAudioCtx = ctx;
             const src = ctx.createMediaStreamSource(audioStream);
             const analyser = ctx.createAnalyser();
             analyser.fftSize = 128;
@@ -683,8 +752,15 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
                     });
                     spokenWords = [...captured];
                     manualTranscript = captured.map((w) => w.word).join(' ');
+                    const txtEl = container.querySelector('#sc-audio-text');
+                    if (txtEl && document.activeElement !== txtEl) {
+                      txtEl.value = manualTranscript;
+                    }
                   }
                 }
+              };
+              recognition.onerror = () => {
+                // Keep audio recording running even if speech recognition is unavailable on device
               };
               try {
                 recognition.start();
@@ -697,9 +773,11 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
               if (ev.data.size > 0) audioChunks.push(ev.data);
             };
             mediaRecorder.onstop = async () => {
+              if (sessionId !== activeSessionId) return;
+              const recordedMime =
+                mediaRecorder?.mimeType || audioChunks[0]?.type || supportedType || 'audio/webm';
               cleanupStreams();
-              await ctx.close();
-              audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+              audioBlob = new Blob(audioChunks, { type: recordedMime });
               try {
                 const m = await analyzeAudioBlob(audioBlob);
                 audioDurationSec = m.durationSec;
@@ -708,7 +786,7 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
                 noiseFloorDb = m.noiseFloorDb;
                 waveformPeaks = m.waveformPeaks;
               } catch {
-                // keep defaults
+                audioDurationSec = Math.max(1, recordSeconds);
               }
               isRecording = false;
               render(container);
@@ -716,19 +794,22 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
 
             mediaRecorder.start();
             isRecording = true;
-            // Auto-stop recording at the 30-second limit
+            // Auto-stop recording at the 30-second limit (update timer DOM in-place to avoid flicker)
             timerId = setInterval(() => {
               recordSeconds += 1;
+              const timerEl = container.querySelector('#sc-rec-timer');
+              if (timerEl) timerEl.textContent = `${String(recordSeconds).padStart(2, '0')}s / 30s`;
+              const leftEl = container.querySelector('#sc-rec-left');
+              if (leftEl) leftEl.textContent = `Stop (${Math.max(0, 30 - recordSeconds)}s left)`;
               if (recordSeconds >= 30 && mediaRecorder && mediaRecorder.state !== 'inactive') {
                 mediaRecorder.stop();
-              } else {
-                render(container);
               }
             }, 1000);
             render(container);
           } catch {
+            cleanupStreams();
             micError =
-              'Microphone access was blocked or unavailable. You can upload an audio clip or use a sample reading clip above.';
+              'Microphone access was blocked or requires HTTPS on mobile. You can upload an audio clip or use a sample reading clip above.';
             render(container);
           }
         });
@@ -868,7 +949,16 @@ export function createScreeningController({ getApiKey, onCompleteReport }) {
         const formData = new FormData();
         formData.append('payload', JSON.stringify(payload));
         if (rawImageFile) formData.append('handwritingImage', rawImageFile);
-        if (audioBlob) formData.append('readingAudio', audioBlob, 'reading.webm');
+        if (audioBlob) {
+          const ext = audioBlob.type.includes('mp4')
+            ? 'm4a'
+            : audioBlob.type.includes('ogg')
+            ? 'ogg'
+            : audioBlob.type.includes('wav')
+            ? 'wav'
+            : 'webm';
+          formData.append('readingAudio', audioBlob, `reading.${ext}`);
+        }
 
         let report;
         try {

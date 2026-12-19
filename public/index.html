@@ -2,7 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#111111" />
+    <meta
+      name="description"
+      content="Early dyslexia screening aid from handwriting and reading voice, plus 6 kid-safe phonics practice games."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LexiScreen" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <title>LexiScreen — Early Dyslexia Screening Aid</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -236,7 +248,7 @@
         </button>
         <button type="button" class="dock-btn" data-tab="dashboard">
           <span class="nav-icon" data-icon="dashboard"></span>
-          <span class="dock-label">Dashboard</span>
+          <span class="dock-label">Cases</span>
         </button>
       </nav>
 
@@ -274,6 +286,9 @@
             <input
               id="gemini-key-input"
               type="password"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
               placeholder="AIza..."
               class="input font-mono"
             />

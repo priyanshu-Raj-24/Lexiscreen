@@ -399,6 +399,6 @@ export function downloadScreeningPdf(report) {
   );
   doc.text(disclaimer, margin, y);
 
-  const safeName = report.studentCode.replace(/[^a-zA-Z0-9_-]/g, '_');
-  doc.save(`LexiScreen_${safeName}_${report.riskLevel}.pdf`);
+  const safeName = String(report.studentCode || 'student').replace(/[^a-zA-Z0-9_-]/g, '_');
+  doc.save(`LexiScreen_${safeName}_${report.riskLevel || 'REPORT'}.pdf`);
 }

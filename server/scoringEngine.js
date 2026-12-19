@@ -356,21 +356,17 @@ function evaluateAudioSignals(input) {
   };
 }
 
-export function runRuleBasedScoring(input, mode = 'local-rules') {
+export function runRuleBasedScoring(input = {}, mode = 'local-rules') {
+  const hw = input.handwriting || {};
+  const audio = input.audio || {};
   const rev = detectReversals(
-    input.handwriting.expectedText,
-    input.handwriting.observedText,
+    hw.expectedText || '',
+    hw.observedText || '',
     Number(input.ageYears || 8)
   );
-  const phon = detectPhoneticSpelling(
-    input.handwriting.expectedText,
-    input.handwriting.observedText
-  );
-  const space = evaluateSpacingAndSize(
-    input.handwriting.spacingIrregularity,
-    input.handwriting.letterSizeVariance
-  );
-  const audioEval = evaluateAudioSignals(input);
+  const phon = detectPhoneticSpelling(hw.expectedText || '', hw.observedText || '');
+  const space = evaluateSpacingAndSize(hw.spacingIrregularity, hw.letterSizeVariance);
+  const audioEval = evaluateAudioSignals({ ...input, audio });
 
   const signals = [
     {

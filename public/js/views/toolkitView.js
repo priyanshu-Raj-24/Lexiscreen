@@ -164,13 +164,13 @@ export function createToolkitController() {
             <div style="display:flex;align-items:center;gap:0.5rem;border-radius:9999px;border:1px solid var(--border-strong);background:var(--bg-subtle);padding:0.35rem 0.75rem;font-size:0.75rem;">
               <span>Voice Speed:</span>
               <input type="range" id="tk-rate" min="0.6" max="1.05" step="0.05" value="${readerRate}" style="width:5rem;" />
-              <span class="font-mono" style="font-weight:700;">${readerRate.toFixed(2)}x</span>
+              <span class="font-mono" id="tk-rate-val" style="font-weight:700;">${readerRate.toFixed(2)}x</span>
             </div>
           </div>
 
           <textarea id="tk-input" rows="2" class="textarea font-display" placeholder="Type or paste a sentence from a book or homework...">${escapeHtml(readerText)}</textarea>
 
-          <div class="wide-spacing" style="border-radius:1.25rem;border:2px solid var(--peach-300);background:var(--tint-cream, #fffaf0);padding:1.15rem;display:flex;flex-wrap:wrap;gap:0.45rem;">
+          <div id="tk-word-preview" class="wide-spacing" style="border-radius:1.25rem;border:2px solid var(--peach-300);background:var(--tint-cream, #fffaf0);padding:1.15rem;display:flex;flex-wrap:wrap;gap:0.45rem;">
             ${words
               .map(
                 (w, idx) => `<button type="button" class="fluency-word-btn ${
@@ -276,19 +276,41 @@ export function createToolkitController() {
       </div>
     `;
 
-    // Reader listeners
-    container.querySelector('#tk-rate').addEventListener('change', (e) => {
+    // Reader listeners (update word preview in-place so mobile keyboards never flicker)
+    const bindWordButtons = (currentWords) => {
+      container.querySelectorAll('[data-tk-word]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const idx = Number(b.getAttribute('data-tk-word'));
+          activeWordIndex = idx;
+          speak(currentWords[idx], Math.max(0.6, readerRate - 0.05));
+          container.querySelectorAll('[data-tk-word]').forEach((el, i) => {
+            el.classList.toggle('highlighted', i === idx);
+          });
+        })
+      );
+    };
+    const rateEl = container.querySelector('#tk-rate');
+    rateEl.addEventListener('input', (e) => {
       readerRate = Number(e.target.value);
-      render(container);
+      const lbl = container.querySelector('#tk-rate-val');
+      if (lbl) lbl.textContent = `${readerRate.toFixed(2)}x`;
+    });
+    rateEl.addEventListener('change', (e) => {
+      readerRate = Number(e.target.value);
     });
     container.querySelector('#tk-input').addEventListener('input', (e) => {
       readerText = e.target.value;
       activeWordIndex = -1;
-      render(container);
-      const next = container.querySelector('#tk-input');
-      if (next) {
-        next.focus();
-        next.setSelectionRange(readerText.length, readerText.length);
+      const nextWords = readerText.trim().split(/\s+/).filter(Boolean);
+      const previewEl = container.querySelector('#tk-word-preview');
+      if (previewEl) {
+        previewEl.innerHTML = nextWords
+          .map(
+            (w, idx) =>
+              `<button type="button" class="fluency-word-btn" data-tk-word="${idx}">${escapeHtml(w)}</button>`
+          )
+          .join('');
+        bindWordButtons(nextWords);
       }
     });
     container.querySelector('#tk-reset-sample').addEventListener('click', () => {
@@ -296,14 +318,7 @@ export function createToolkitController() {
       activeWordIndex = -1;
       render(container);
     });
-    container.querySelectorAll('[data-tk-word]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const idx = Number(b.getAttribute('data-tk-word'));
-        activeWordIndex = idx;
-        speak(words[idx], Math.max(0.6, readerRate - 0.05));
-        render(container);
-      })
-    );
+    bindWordButtons(words);
     container.querySelector('#tk-read-full').addEventListener('click', () => {
       speak(readerText, readerRate);
     });
@@ -311,23 +326,24 @@ export function createToolkitController() {
     const startBtn = container.querySelector('#tk-start-read');
     if (startBtn) {
       startBtn.addEventListener('click', () => {
-        if (!words.length) return;
+        const liveWords = readerText.trim().split(/\s+/).filter(Boolean);
+        if (!liveWords.length) return;
         if (readerTimer) clearInterval(readerTimer);
         isReadingAloud = true;
         let idx = 0;
         activeWordIndex = 0;
-        speak(words[0], readerRate);
+        speak(liveWords[0], readerRate);
         const ms = Math.round(700 / readerRate);
         readerTimer = setInterval(() => {
           idx++;
-          if (idx >= words.length) {
+          if (idx >= liveWords.length) {
             clearInterval(readerTimer);
             readerTimer = null;
             isReadingAloud = false;
             activeWordIndex = -1;
           } else {
             activeWordIndex = idx;
-            speak(words[idx], readerRate);
+            speak(liveWords[idx], readerRate);
           }
           render(container);
         }, ms);
@@ -408,6 +424,12 @@ export function createToolkitController() {
     container.querySelector('#tk-add-win').addEventListener('click', () => {
       const input = container.querySelector('#tk-win-input');
       addWin(input.value);
+    });
+    container.querySelector('#tk-win-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addWin(e.target.value);
+      }
     });
   }
 

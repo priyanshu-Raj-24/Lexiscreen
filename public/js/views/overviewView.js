@@ -57,7 +57,7 @@ export function renderOverviewView(container, { onNavigate }) {
     <div class="page-section">
       <!-- Level Progress Strip -->
       <section class="level-banner">
-        <div style="flex:1;min-width:16rem;">
+        <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
             <span style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;">Level ${stats.level}</span>
             <span class="badge badge-teal">${stats.stars} ★ Earned</span>

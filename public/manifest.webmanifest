@@ -1,0 +1,31 @@
+{
+  "name": "LexiScreen — Early Dyslexia Screening Aid",
+  "short_name": "LexiScreen",
+  "description": "Early dyslexia screening aid from handwriting & reading voice, plus kid-safe phonics practice games.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f1eb",
+  "theme_color": "#111111",
+  "categories": ["education", "health", "kids"],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

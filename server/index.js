@@ -22,10 +22,31 @@ const TEMP_UPLOAD_DIR = path.join(os.tmpdir(), 'lexiscreen-temp-uploads');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(TEMP_UPLOAD_DIR, { recursive: true });
 
-// Limit uploads to 15 MB per file
+// Remove any orphaned temp files left behind by an unclean exit
+try {
+  for (const entry of fs.readdirSync(TEMP_UPLOAD_DIR)) {
+    try {
+      fs.unlinkSync(path.join(TEMP_UPLOAD_DIR, entry));
+    } catch {
+      // ignore
+    }
+  }
+} catch {
+  // ignore
+}
+
+// Limit uploads to 15 MB per file and restrict to image/audio MIME types
 const upload = multer({
   dest: TEMP_UPLOAD_DIR,
   limits: { fileSize: 15 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ok =
+      file.mimetype.startsWith('image/') ||
+      file.mimetype.startsWith('audio/') ||
+      file.mimetype === 'application/octet-stream';
+    if (!ok) return cb(new Error('Only image and audio files are accepted.'));
+    cb(null, true);
+  },
 });
 
 // Starter rows for first-time dashboard preview
@@ -442,14 +463,24 @@ function writeModelState(state) {
 }
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '4mb' }));
+
+// Basic security & mobile capability headers
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+  next();
+});
 
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'LexiScreen API',
     rawFilesStored: 0,
-    tempUploadDir: TEMP_UPLOAD_DIR,
   });
 });
 
@@ -599,14 +630,56 @@ app.get('/vendor/jspdf.umd.min.js', (_req, res) => {
   }
 });
 
+// Return JSON 404 for unknown API endpoints instead of index.html
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
 if (fs.existsSync(publicDir)) {
-  app.use(express.static(publicDir));
+  app.use(
+    express.static(publicDir, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('sw.js')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        } else if (filePath.endsWith('.webmanifest')) {
+          res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        }
+      },
+    })
+  );
   app.get('*', (_req, res) => {
     res.sendFile(path.join(publicDir, 'index.html'));
   });
 }
 
-const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => {
-  console.log(`LexiScreen API listening on http://localhost:${PORT}`);
+// Clean JSON error responses for Multer upload limits / bad JSON payloads
+app.use((err, req, res, _next) => {
+  if (req.files && typeof req.files === 'object') {
+    for (const arr of Object.values(req.files)) {
+      for (const f of arr) {
+        try {
+          if (f?.path && fs.existsSync(f.path)) fs.unlinkSync(f.path);
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }
+  if (err instanceof multer.MulterError) {
+    const msg =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Uploaded file exceeds the 15 MB limit.'
+        : err.message;
+    return res.status(400).json({ error: msg });
+  }
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({ error: 'Malformed JSON payload.' });
+  }
+  return res.status(500).json({ error: err?.message || 'Unexpected server error.' });
+});
+
+const PORT = Number(process.env.PORT) || 3001;
+const HOST = process.env.HOST || '0.0.0.0';
+app.listen(PORT, HOST, () => {
+  console.log(`LexiScreen API listening on http://localhost:${PORT} (bound ${HOST})`);
 });

@@ -73,7 +73,7 @@ export function renderReportView(
 
       <section class="card" style="${bannerStyle}">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem;">
-          <div style="flex:1;min-width:16rem;">
+          <div style="flex:1;min-width:0;">
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
               <span class="badge badge-pill" style="${badgeBg}font-weight:700;">${escapeHtml(report.riskLevel)} INDICATOR</span>
               <span class="badge badge-pill badge-stone">Screening Aid — Not a Diagnosis</span>
@@ -84,7 +84,7 @@ export function renderReportView(
             <p class="muted-sm" style="margin-top:0.45rem;">${escapeHtml(report.plainSummary)}</p>
           </div>
 
-          <div style="border-radius:0.75rem;border:1px solid #fff;background:rgba(255,255,255,0.92);padding:0.75rem 1rem;text-align:right;">
+          <div style="border-radius:0.75rem;border:1px solid #fff;background:rgba(255,255,255,0.92);padding:0.75rem 1rem;text-align:right;flex-shrink:0;">
             <div class="muted-xs" style="font-weight:700;text-transform:uppercase;">Composite Score</div>
             <div class="font-mono" style="font-size:1.5rem;font-weight:700;color:var(--ink-900);">
               ${report.totalScore}<span style="font-size:0.85rem;font-weight:400;color:var(--ink-400);">/100</span>

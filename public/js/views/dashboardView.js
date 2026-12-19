@@ -81,8 +81,8 @@ export function createDashboardController({ onViewReport, onDeleteReport, onStar
               )
               .join('')}
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
-            <select id="dash-class-filter" class="select" style="width:auto;padding:0.4rem 0.7rem;font-size:0.75rem;">
+          <div class="dash-filter-controls">
+            <select id="dash-class-filter" class="select dash-class-select">
               ${classes
                 .map(
                   (c) => `<option value="${escapeHtml(c)}" ${c === classFilter ? 'selected' : ''}>${
@@ -91,12 +91,12 @@ export function createDashboardController({ onViewReport, onDeleteReport, onStar
                 )
                 .join('')}
             </select>
-            <input id="dash-search" type="text" value="${escapeHtml(searchQuery)}" placeholder="Search student or ID..." class="input" style="width:12.5rem;padding:0.4rem 0.75rem;font-size:0.75rem;" />
+            <input id="dash-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Search student or ID..." class="input dash-search-input" />
           </div>
         </div>
 
-        <div class="card" style="padding:0;overflow:hidden;">
-          <div class="table-wrap">
+        <div class="card dash-table-card">
+          <div class="table-wrap dash-desktop-table">
             <table class="data-table">
               <thead>
                 <tr>
@@ -129,7 +129,7 @@ export function createDashboardController({ onViewReport, onDeleteReport, onStar
                                 <span class="badge badge-teal">HW: ${item.handwritingFlagCount}/3</span>
                                 <span class="badge badge-sky">Voice: ${item.audioFlagCount}/3</span>
                               </div>
-                              <div class="font-mono muted-xs" style="margin-top:0.2rem;">${item.readingMetrics.wpm} WPM · ${item.readingMetrics.longPauses} pauses</div>
+                              <div class="font-mono muted-xs" style="margin-top:0.2rem;">${item.readingMetrics?.wpm ?? 0} WPM · ${item.readingMetrics?.longPauses ?? 0} pauses</div>
                             </td>
                             <td class="font-mono" style="font-weight:700;">${item.totalScore}/100</td>
                             <td><span class="badge badge-pill ${badgeClass(item.riskLevel)}">${escapeHtml(item.riskLevel)}</span></td>
@@ -148,26 +148,64 @@ export function createDashboardController({ onViewReport, onDeleteReport, onStar
               </tbody>
             </table>
           </div>
+
+          <div class="dash-mobile-list">
+            ${
+              filtered.length === 0
+                ? `<div style="text-align:center;padding:2rem 1rem;color:var(--ink-500);font-size:0.875rem;">No screening records match the current filters.</div>`
+                : filtered
+                    .map(
+                      (item) => `
+                      <article class="dash-mobile-item">
+                        <div class="dash-mobile-top">
+                          <div>
+                            <div style="font-weight:700;font-size:0.95rem;">${escapeHtml(item.childName)}</div>
+                            <div class="font-mono muted-xs">${escapeHtml(item.studentCode)} · Age ${item.ageYears} · ${escapeHtml(item.grade)} (${escapeHtml(item.classSection)})</div>
+                          </div>
+                          <span class="badge badge-pill ${badgeClass(item.riskLevel)}">${escapeHtml(item.riskLevel)}</span>
+                        </div>
+                        <div class="dash-mobile-metrics">
+                          <span class="badge badge-teal">HW: ${item.handwritingFlagCount}/3</span>
+                          <span class="badge badge-sky">Voice: ${item.audioFlagCount}/3</span>
+                          <span class="font-mono" style="font-size:0.78rem;font-weight:700;">${item.totalScore}/100</span>
+                          <span class="font-mono muted-xs">${item.readingMetrics?.wpm ?? 0} WPM · ${item.readingMetrics?.longPauses ?? 0}p</span>
+                        </div>
+                        <div class="dash-mobile-actions">
+                          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-view-id="${escapeHtml(item.id)}">${iconSvg('eye')} <span>View Report</span></button>
+                          <button type="button" class="btn btn-outline btn-sm" data-pdf-id="${escapeHtml(item.id)}" aria-label="Download PDF" title="Download PDF">${iconSvg('download')}</button>
+                          <button type="button" class="btn btn-outline btn-sm" data-del-id="${escapeHtml(item.id)}" aria-label="Delete" title="Delete">${iconSvg('trash')}</button>
+                        </div>
+                      </article>
+                    `
+                    )
+                    .join('')
+            }
+          </div>
         </div>
       </div>
     `;
 
     container.querySelector('#dash-new-screen').addEventListener('click', onStartNew);
-    // Export filtered student scores as CSV download
+    // Export filtered student scores as CSV download (safe against formula injection)
+    const csvCell = (val) => {
+      const str = String(val ?? '');
+      const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
     container.querySelector('#dash-export-csv').addEventListener('click', () => {
       const headers = ['StudentCode', 'Name', 'Age', 'Grade', 'ClassSection', 'Language', 'RiskIndicator', 'CompositeScore', 'FlaggedSignals', 'ReadingWPM', 'ScreenedAt'];
       const rows = filtered.map((s) => [
-        s.studentCode,
-        `"${s.childName.replace(/"/g, '""')}"`,
+        csvCell(s.studentCode),
+        csvCell(s.childName),
         s.ageYears,
-        s.grade,
-        s.classSection,
-        s.language,
-        s.riskLevel,
+        csvCell(s.grade),
+        csvCell(s.classSection),
+        csvCell(s.language),
+        csvCell(s.riskLevel),
         s.totalScore,
         s.flaggedSignalCount,
-        s.readingMetrics.wpm,
-        s.createdAt,
+        s.readingMetrics?.wpm ?? 0,
+        csvCell(s.createdAt),
       ]);
       const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -175,8 +213,10 @@ export function createDashboardController({ onViewReport, onDeleteReport, onStar
       const a = document.createElement('a');
       a.href = url;
       a.download = 'lexiscreen_class_summary.csv';
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     container.querySelectorAll('[data-risk]').forEach((btn) => {
@@ -193,12 +233,17 @@ export function createDashboardController({ onViewReport, onDeleteReport, onStar
 
     const searchInput = container.querySelector('#dash-search');
     searchInput.addEventListener('input', (e) => {
+      const pos = e.target.selectionStart ?? e.target.value.length;
       searchQuery = e.target.value;
       render(container, screenings);
       const nextInput = container.querySelector('#dash-search');
       if (nextInput) {
         nextInput.focus();
-        nextInput.setSelectionRange(searchQuery.length, searchQuery.length);
+        try {
+          nextInput.setSelectionRange(pos, pos);
+        } catch {
+          // type="search" may not support selection range on all mobile browsers
+        }
       }
     });
 
